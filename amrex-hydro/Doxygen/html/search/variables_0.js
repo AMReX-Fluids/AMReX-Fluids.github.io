@@ -4,7 +4,7 @@ var searchData=
   ['abort_5fon_5fstream_5fretry_5ffailure_1',['abort_on_stream_retry_failure',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1Amr.html#a98d00dad9a4ef2a681aaafdf2a59cb0b',1,'amrex::Amr']]],
   ['abort_5fon_5funused_5finputs_2',['abort_on_unused_inputs',['https://amrex-codes.github.io/amrex/doxygen/namespaceamrex_1_1system.html#a2eda4706e013a6175e7cadcc33ba5c6e',1,'amrex::system']]],
   ['abs_5ftol_3',['abs_tol',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1IntegratorBase.html#afad6554d52e651fc45b533d34a96c135',1,'amrex::IntegratorBase']]],
-  ['acc_4',['acc',['../structPLIC_1_1detail_1_1PlaneTag.html#a69b61d6197b85239559b0e4e6001c805',1,'PLIC::detail::PlaneTag::acc'],['../structPLIC_1_1detail_1_1MeanTag.html#a0c52b97fb9f7b6db2ac3bf48cb88c8f9',1,'PLIC::detail::MeanTag::acc']]],
+  ['acc_4',['acc',['../structPLIC_1_1detail_1_1PlaneTag.html#a69b61d6197b85239559b0e4e6001c805',1,'PLIC::detail::PlaneTag::acc'],['../structPLIC_1_1detail_1_1FinalTag.html#a7d6c03abccbf21d31f8905a441b705ac',1,'PLIC::detail::FinalTag::acc']]],
   ['acoefs_5',['acoefs',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1Hypre.html#a1ab65d249a3254eb6540bedcc9ebf285',1,'amrex::Hypre']]],
   ['actual_5fn_5frcvs_6',['actual_n_rcvs',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1PCData.html#a0dc2ad0aabd8037f621c34347101d234',1,'amrex::PCData']]],
   ['add_7',['ADD',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1FabArrayBase.html#ac86e93bfc13df1bdcfb0ebbafb6a1cffa10289ce78187f199681fabf1c9956399',1,'amrex::FabArrayBase::ADD'],['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1FluxRegister.html#a0886ce290105f66be4dc23059aa69cc7a6ddca7001a16a7ff26dc0c2c3910ae3a',1,'amrex::FluxRegister::ADD']]],

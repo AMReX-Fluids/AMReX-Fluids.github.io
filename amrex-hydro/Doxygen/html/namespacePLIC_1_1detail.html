@@ -109,8 +109,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What each cell offers the search, cand, with its plane pl.  <a href="structPLIC_1_1detail_1_1CandTag.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PlaneTag" id="r_PlaneTag"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPLIC_1_1detail_1_1PlaneTag.html">PlaneTag</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The ghost values gbx beyond the wall cells bx, added to the sums acc.  <a href="structPLIC_1_1detail_1_1PlaneTag.html#details">More...</a><br /></td></tr>
-<tr class="memitem:MeanTag" id="r_MeanTag"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPLIC_1_1detail_1_1MeanTag.html">MeanTag</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One box of the copy w and of the sums of the ghost values acc, over its valid cells bx.  <a href="structPLIC_1_1detail_1_1MeanTag.html#details">More...</a><br /></td></tr>
+<tr class="memitem:FinalTag" id="r_FinalTag"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPLIC_1_1detail_1_1FinalTag.html">FinalTag</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One box of the copy w, written, and of the sums of the ghost values acc, over the cells bx.  <a href="structPLIC_1_1detail_1_1FinalTag.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -118,8 +118,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a1307cfdd0c627f3d038e507e2d0b3405 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1307cfdd0c627f3d038e507e2d0b3405">FluxVolumeData</a> (<a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a5e3fbb2849f9d03c2d57073bcf7d7577">amrex::Box</a> const &amp;bx, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__fab__containers.html#gad92491d1925501cac1baab359e4ba023">amrex::Array4</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#ga13aca66f1dfdd1c3e59b542429577082">amrex::Real</a> const &gt; const &amp;F, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__linear__containers.html#ga28e5ca0f9f7724d3307e5b3cbb8687dd">amrex::Array</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__fab__containers.html#gad92491d1925501cac1baab359e4ba023">amrex::Array4</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#ga13aca66f1dfdd1c3e59b542429577082">amrex::Real</a> const &gt;, AMREX_SPACEDIM &gt; const &amp;umac, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1GpuArray.html">amrex::GpuArray</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a5e3fbb2849f9d03c2d57073bcf7d7577">amrex::Box</a>, AMREX_SPACEDIM &gt; const &amp;vel_faces, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1GpuArray.html">amrex::GpuArray</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#ga13aca66f1dfdd1c3e59b542429577082">amrex::Real</a>, AMREX_SPACEDIM &gt; const &amp;dtdx, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1IArrayBox.html">amrex::IArrayBox</a> &amp;band_fab, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1FArrayBox.html">amrex::FArrayBox</a> &amp;plane_fab, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1FArrayBox.html">amrex::FArrayBox</a> &amp;disp_fab)</td></tr>
 <tr class="memitem:a290a823a29ec949b262adce371444279" id="r_a290a823a29ec949b262adce371444279"><td class="memTemplParams" colspan="2">template&lt;typename Normal&gt; </td></tr>
 <tr class="memitem:a290a823a29ec949b262adce371444279 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a290a823a29ec949b262adce371444279">ComputeEdgeStateAndFluxesImpl</a> (<a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a5e3fbb2849f9d03c2d57073bcf7d7577">amrex::Box</a> const &amp;bx, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__linear__containers.html#ga28e5ca0f9f7724d3307e5b3cbb8687dd">amrex::Array</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__fab__containers.html#gad92491d1925501cac1baab359e4ba023">amrex::Array4</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#ga13aca66f1dfdd1c3e59b542429577082">amrex::Real</a> &gt;, AMREX_SPACEDIM &gt; const &amp;flux, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__linear__containers.html#ga28e5ca0f9f7724d3307e5b3cbb8687dd">amrex::Array</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__fab__containers.html#gad92491d1925501cac1baab359e4ba023">amrex::Array4</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#ga13aca66f1dfdd1c3e59b542429577082">amrex::Real</a> &gt;, AMREX_SPACEDIM &gt; const &amp;face, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__fab__containers.html#gad92491d1925501cac1baab359e4ba023">amrex::Array4</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#ga13aca66f1dfdd1c3e59b542429577082">amrex::Real</a> const &gt; const &amp;F, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__linear__containers.html#ga28e5ca0f9f7724d3307e5b3cbb8687dd">amrex::Array</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__fab__containers.html#gad92491d1925501cac1baab359e4ba023">amrex::Array4</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#ga13aca66f1dfdd1c3e59b542429577082">amrex::Real</a> const &gt;, AMREX_SPACEDIM &gt; const &amp;umac, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1Geometry.html">amrex::Geometry</a> const &amp;geom, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#ga13aca66f1dfdd1c3e59b542429577082">amrex::Real</a> dt, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1GpuArray.html">amrex::GpuArray</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a5e3fbb2849f9d03c2d57073bcf7d7577">amrex::Box</a>, AMREX_SPACEDIM &gt; const &amp;vel_faces, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1GpuArray.html">amrex::GpuArray</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#ga13aca66f1dfdd1c3e59b542429577082">amrex::Real</a>, AMREX_SPACEDIM &gt; const &amp;dtdx, bool fluxes_are_area_weighted)</td></tr>
-<tr class="memitem:a746fb707e4d2197b59fafa1b8e3fbe60" id="r_a746fb707e4d2197b59fafa1b8e3fbe60"><td class="memItemLeft" align="right" valign="top"><a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/AMReX__GpuQualifiers_8H.html#aac52ee54727d35b2d0033b119a991618">AMREX_GPU_HOST_DEVICE</a> <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/AMReX__Extension_8H.html#a90cf7b81cd61799c87306cad156cc317">AMREX_FORCE_INLINE</a> <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#ac0b5a9180f2f28b35ac013759ee93198">amrex::IntVect</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a746fb707e4d2197b59fafa1b8e3fbe60">nearest_in</a> (<a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a5e3fbb2849f9d03c2d57073bcf7d7577">amrex::Box</a> const &amp;b, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#ac0b5a9180f2f28b35ac013759ee93198">amrex::IntVect</a> const &amp;c) noexcept</td></tr>
-<tr class="memdesc:a746fb707e4d2197b59fafa1b8e3fbe60"><td class="mdescLeft">&#160;</td><td class="mdescRight">The nearest cell of b to c.  <br /></td></tr>
+<tr class="memitem:afa240165e30229e0f9a56e91183a1168" id="r_afa240165e30229e0f9a56e91183a1168"><td class="memItemLeft" align="right" valign="top"><a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/AMReX__GpuQualifiers_8H.html#aac52ee54727d35b2d0033b119a991618">AMREX_GPU_HOST_DEVICE</a> <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/AMReX__Extension_8H.html#a90cf7b81cd61799c87306cad156cc317">AMREX_FORCE_INLINE</a> int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa240165e30229e0f9a56e91183a1168">walls_beyond</a> (<a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#ac0b5a9180f2f28b35ac013759ee93198">amrex::IntVect</a> const &amp;c, <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a5e3fbb2849f9d03c2d57073bcf7d7577">amrex::Box</a> const &amp;domain) noexcept</td></tr>
+<tr class="memdesc:afa240165e30229e0f9a56e91183a1168"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of directions in which c lies beyond the domain: in the copy, the walls it lies beyond.  <br /></td></tr>
 <tr class="memitem:a9eda3fdd44bcf51559889b2e9e6694ae" id="r_a9eda3fdd44bcf51559889b2e9e6694ae"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a9eda3fdd44bcf51559889b2e9e6694ae template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9eda3fdd44bcf51559889b2e9e6694ae">SetBoxes</a> (<a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1TagVector.html">amrex::TagVector</a>&lt; <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1Array4BoxValTag.html">amrex::Array4BoxValTag</a>&lt; T &gt; &gt; const &amp;tv)</td></tr>
 <tr class="memdesc:a9eda3fdd44bcf51559889b2e9e6694ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the boxes of the tags to their values.  <br /></td></tr>
@@ -477,65 +477,6 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a746fb707e4d2197b59fafa1b8e3fbe60" name="a746fb707e4d2197b59fafa1b8e3fbe60"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a746fb707e4d2197b59fafa1b8e3fbe60">&#9670;&#160;</a></span>nearest_in()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/AMReX__GpuQualifiers_8H.html#aac52ee54727d35b2d0033b119a991618">AMREX_GPU_HOST_DEVICE</a> <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/AMReX__Extension_8H.html#a90cf7b81cd61799c87306cad156cc317">AMREX_FORCE_INLINE</a> <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#ac0b5a9180f2f28b35ac013759ee93198">amrex::IntVect</a> PLIC::detail::nearest_in </td>
-          <td>(</td>
-          <td class="paramtype"><a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a5e3fbb2849f9d03c2d57073bcf7d7577">amrex::Box</a> const &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#ac0b5a9180f2f28b35ac013759ee93198">amrex::IntVect</a> const &amp;</td>          <td class="paramname"><span class="paramname"><em>c</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>The nearest cell of b to c. </p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="namespacePLIC_1_1detail_a746fb707e4d2197b59fafa1b8e3fbe60_cgraph.png" border="0" usemap="#anamespacePLIC_1_1detail_a746fb707e4d2197b59fafa1b8e3fbe60_cgraph" loading="lazy" alt=""/></div>
-<map name="anamespacePLIC_1_1detail_a746fb707e4d2197b59fafa1b8e3fbe60_cgraph" id="anamespacePLIC_1_1detail_a746fb707e4d2197b59fafa1b8e3fbe60_cgraph">
-<area shape="rect" title="The nearest cell of b to c." alt="" coords="5,84,176,112"/>
-<area shape="rect" target="_parent" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1BoxND.html#a15d27469302289c97b13558099bc67f3" title=" " alt="" coords="232,5,400,33"/>
-<area shape="poly" title=" " alt="" coords="125,81,223,43,250,37,245,39,225,48,127,86"/>
-<area shape="rect" target="_parent" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__utilities.html#ga9d99cb1523b9f336dad742f6a15bdf59" title=" " alt="" coords="266,57,366,85"/>
-<area shape="poly" title=" " alt="" coords="175,85,253,78,248,80,177,90"/>
-<area shape="rect" target="_parent" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__utilities.html#ga66e2eab6a08dc06e8892a05efdc832c7" title=" " alt="" coords="268,109,364,137"/>
-<area shape="poly" title=" " alt="" coords="176,105,254,115,249,117,176,110"/>
-<area shape="rect" target="_parent" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1BoxND.html#afce229aa5b1d8e2edd7c36846a5fdd41" title=" " alt="" coords="224,161,408,189"/>
-<area shape="poly" title=" " alt="" coords="127,110,225,146,251,157,246,156,223,151,126,115"/>
-</map>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="namespacePLIC_1_1detail_a746fb707e4d2197b59fafa1b8e3fbe60_icgraph.png" border="0" usemap="#anamespacePLIC_1_1detail_a746fb707e4d2197b59fafa1b8e3fbe60_icgraph" loading="lazy" alt=""/></div>
-<map name="anamespacePLIC_1_1detail_a746fb707e4d2197b59fafa1b8e3fbe60_icgraph" id="anamespacePLIC_1_1detail_a746fb707e4d2197b59fafa1b8e3fbe60_icgraph">
-<area shape="rect" title="The nearest cell of b to c." alt="" coords="429,5,599,33"/>
-<area shape="rect" href="namespacePLIC.html#ae836d9de83827766be0ab85d93b77856" title=" " alt="" coords="203,5,381,33"/>
-<area shape="poly" title=" " alt="" coords="411,19,382,22,382,17,416,19"/>
-<area shape="rect" href="namespacePLIC.html#afed8e7a8fde1e2f1639c2ef35a7725f0" title="Overwrite the ghost cells of F beyond the domain faces where F is extrapolated, by extending the plan..." alt="" coords="5,5,155,33"/>
-<area shape="poly" title=" " alt="" coords="184,19,155,22,155,17,190,19"/>
-</map>
-</div>
-
-</div>
-</div>
 <a id="a9d6b490acb8282652fbf0c1c41fb5d4d" name="a9d6b490acb8282652fbf0c1c41fb5d4d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9d6b490acb8282652fbf0c1c41fb5d4d">&#9670;&#160;</a></span>SeparableFilter()</h2>
 
@@ -628,6 +569,61 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="411,19,382,22,381,17,416,19"/>
 <area shape="rect" href="namespacePLIC.html#afed8e7a8fde1e2f1639c2ef35a7725f0" title="Overwrite the ghost cells of F beyond the domain faces where F is extrapolated, by extending the plan..." alt="" coords="5,5,155,33"/>
 <area shape="poly" title=" " alt="" coords="184,19,155,22,155,17,190,19"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="afa240165e30229e0f9a56e91183a1168" name="afa240165e30229e0f9a56e91183a1168"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa240165e30229e0f9a56e91183a1168">&#9670;&#160;</a></span>walls_beyond()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/AMReX__GpuQualifiers_8H.html#aac52ee54727d35b2d0033b119a991618">AMREX_GPU_HOST_DEVICE</a> <a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/AMReX__Extension_8H.html#a90cf7b81cd61799c87306cad156cc317">AMREX_FORCE_INLINE</a> int PLIC::detail::walls_beyond </td>
+          <td>(</td>
+          <td class="paramtype"><a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#ac0b5a9180f2f28b35ac013759ee93198">amrex::IntVect</a> const &amp;</td>          <td class="paramname"><span class="paramname"><em>c</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a5e3fbb2849f9d03c2d57073bcf7d7577">amrex::Box</a> const &amp;</td>          <td class="paramname"><span class="paramname"><em>domain</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The number of directions in which c lies beyond the domain: in the copy, the walls it lies beyond. </p>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacePLIC_1_1detail_afa240165e30229e0f9a56e91183a1168_cgraph.png" border="0" usemap="#anamespacePLIC_1_1detail_afa240165e30229e0f9a56e91183a1168_cgraph" loading="lazy" alt=""/></div>
+<map name="anamespacePLIC_1_1detail_afa240165e30229e0f9a56e91183a1168_cgraph" id="anamespacePLIC_1_1detail_afa240165e30229e0f9a56e91183a1168_cgraph">
+<area shape="rect" title="The number of directions in which c lies beyond the domain: in the copy, the walls it lies beyond." alt="" coords="5,24,142,68"/>
+<area shape="rect" target="_parent" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1BoxND.html#a15d27469302289c97b13558099bc67f3" title=" " alt="" coords="198,5,366,33"/>
+<area shape="poly" title=" " alt="" coords="142,34,185,31,179,33,143,40"/>
+<area shape="rect" target="_parent" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1BoxND.html#afce229aa5b1d8e2edd7c36846a5fdd41" title=" " alt="" coords="190,57,374,85"/>
+<area shape="poly" title=" " alt="" coords="142,51,177,58,171,58,142,57"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacePLIC_1_1detail_afa240165e30229e0f9a56e91183a1168_icgraph.png" border="0" usemap="#anamespacePLIC_1_1detail_afa240165e30229e0f9a56e91183a1168_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacePLIC_1_1detail_afa240165e30229e0f9a56e91183a1168_icgraph" id="anamespacePLIC_1_1detail_afa240165e30229e0f9a56e91183a1168_icgraph">
+<area shape="rect" title="The number of directions in which c lies beyond the domain: in the copy, the walls it lies beyond." alt="" coords="429,5,565,50"/>
+<area shape="rect" href="namespacePLIC.html#ae836d9de83827766be0ab85d93b77856" title=" " alt="" coords="203,14,381,42"/>
+<area shape="poly" title=" " alt="" coords="411,28,382,30,382,25,416,28"/>
+<area shape="rect" href="namespacePLIC.html#afed8e7a8fde1e2f1639c2ef35a7725f0" title="Overwrite the ghost cells of F beyond the domain faces where F is extrapolated, by extending the plan..." alt="" coords="5,14,155,42"/>
+<area shape="poly" title=" " alt="" coords="184,28,155,30,155,25,190,27"/>
 </map>
 </div>
 

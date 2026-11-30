@@ -1,0 +1,7 @@
+<map id="PLIC::detail::FinalTag" name="PLIC::detail::FinalTag">
+<area shape="rect" id="Node000001" title="One box of the copy w, written, and of the sums of the ghost values acc, over the cells bx." alt="" coords="275,52,430,80"/>
+<area shape="rect" id="Node000002" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$structamrex_1_1ArrayND.html" title=" " alt="" coords="5,5,197,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="212,42,277,54,272,55,212,47"/>
+<area shape="rect" id="Node000003" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$structamrex_1_1ArrayND.html" title=" " alt="" coords="13,74,189,136"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="204,86,277,78,272,79,205,92"/>
+</map>

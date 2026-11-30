@@ -1110,8 +1110,8 @@ $(function(){initNavTree('hydro__plic__normals__K_8H_source.html','',''); });
 <div class="line"><a id="l00954" name="l00954"></a><span class="lineno">  954</span><span class="comment"> *        atan(1/wall_nsearch). Below that, the interface runs inside the wall layer near the</span></div>
 <div class="line"><a id="l00955" name="l00955"></a><span class="lineno">  955</span><span class="comment"> *        contact line, and the planes are those of the nearest wall cells where the one-sided</span></div>
 <div class="line"><a id="l00956" name="l00956"></a><span class="lineno">  956</span><span class="comment"> *        height function of wall_layer_normal holds. All the equally near cells give their plane,</span></div>
-<div class="line"><a id="l00957" name="l00957"></a><span class="lineno">  957</span><span class="comment"> *        so that no direction is preferred. No plane reads ghost cells, so one pass of the fill is</span></div>
-<div class="line"><a id="l00958" name="l00958"></a><span class="lineno">  958</span><span class="comment"> *        enough.</span></div>
+<div class="line"><a id="l00957" name="l00957"></a><span class="lineno">  957</span><span class="comment"> *        so that no direction is preferred. No plane reads ghost cells, so the search runs once per</span></div>
+<div class="line"><a id="l00958" name="l00958"></a><span class="lineno">  958</span><span class="comment"> *        wall, before the phases of the fill.</span></div>
 <div class="line"><a id="l00959" name="l00959"></a><span class="lineno">  959</span><span class="comment"> *</span></div>
 <div class="line"><a id="l00960" name="l00960"></a><span class="lineno">  960</span><span class="comment"> * \tparam Normal the normal scheme</span></div>
 <div class="line"><a id="l00961" name="l00961"></a><span class="lineno">  961</span><span class="comment"> * \param iwall index along dir of the wall-adjacent interior cell</span></div>

@@ -11,7 +11,7 @@ var annotated_dup =
         [ "NearTag", "structPLIC_1_1detail_1_1NearTag.html", "structPLIC_1_1detail_1_1NearTag" ],
         [ "CandTag", "structPLIC_1_1detail_1_1CandTag.html", "structPLIC_1_1detail_1_1CandTag" ],
         [ "PlaneTag", "structPLIC_1_1detail_1_1PlaneTag.html", "structPLIC_1_1detail_1_1PlaneTag" ],
-        [ "MeanTag", "structPLIC_1_1detail_1_1MeanTag.html", "structPLIC_1_1detail_1_1MeanTag" ]
+        [ "FinalTag", "structPLIC_1_1detail_1_1FinalTag.html", "structPLIC_1_1detail_1_1FinalTag" ]
       ] ],
       [ "PhaseDensity", "structPLIC_1_1PhaseDensity.html", "structPLIC_1_1PhaseDensity" ],
       [ "Youngs", "structPLIC_1_1Youngs.html", "structPLIC_1_1Youngs" ],

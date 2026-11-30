@@ -63,10 +63,11 @@ var searchData=
   ['filterpositiveid_60',['FilterPositiveID',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1FilterPositiveID.html',1,'amrex']]],
   ['filtertag_61',['FilterTag',['../structPLIC_1_1detail_1_1FilterTag.html',1,'PLIC::detail']]],
   ['filtervirt_62',['FilterVirt',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1FilterVirt.html',1,'amrex']]],
-  ['fluxregister_63',['FluxRegister',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1FluxRegister.html',1,'amrex']]],
-  ['fluxvolume_64',['FluxVolume',['../structPLIC_1_1FluxVolume.html',1,'PLIC']]],
-  ['forkjoin_65',['ForkJoin',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1ForkJoin.html',1,'amrex']]],
-  ['fpc_66',['FPC',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1FPC.html',1,'amrex']]],
-  ['fpinfo_67',['FPinfo',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1FabArrayBase_1_1FPinfo.html',1,'amrex::FabArrayBase']]],
-  ['frame_68',['Frame',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1ParallelContext_1_1Frame.html',1,'amrex::ParallelContext']]]
+  ['finaltag_63',['FinalTag',['../structPLIC_1_1detail_1_1FinalTag.html',1,'PLIC::detail']]],
+  ['fluxregister_64',['FluxRegister',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1FluxRegister.html',1,'amrex']]],
+  ['fluxvolume_65',['FluxVolume',['../structPLIC_1_1FluxVolume.html',1,'PLIC']]],
+  ['forkjoin_66',['ForkJoin',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1ForkJoin.html',1,'amrex']]],
+  ['fpc_67',['FPC',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1FPC.html',1,'amrex']]],
+  ['fpinfo_68',['FPinfo',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1FabArrayBase_1_1FPinfo.html',1,'amrex::FabArrayBase']]],
+  ['frame_69',['Frame',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1ParallelContext_1_1Frame.html',1,'amrex::ParallelContext']]]
 ];
