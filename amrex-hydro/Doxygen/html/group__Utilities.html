@@ -318,7 +318,7 @@ Here is the call graph for this function:</div>
 <p>Extrapolate the velocity to faces, for use as the pre-MAC velocity. </p>
 <dl class="section note"><dt>Note</dt><dd>Ghost-cell requirements: vel needs 3 filled ghost cells, or 4 for 3D <a class="el" href="namespaceEBGodunov.html">EBGodunov</a>; vel_forces needs 1; and velocity_on_eb_inflow, when given, needs 2.</dd>
 <dd>
-advection_type must be one of "Godunov", "MOL" or "BDS", matching ComputeFluxesOnBoxFromState. <a class="el" href="namespaceBDS.html">BDS</a> extrapolates the velocity to faces with <a class="el" href="namespaceGodunov.html">Godunov</a> <a class="el" href="namespacePLM.html">PLM</a>, so "BDS" here ignores godunov_ppm, and is not available with EB.</dd>
+advection_type must be one of "Godunov", "MOL" or "BDS", matching ComputeFluxesOnBoxFromState. <a class="el" href="namespaceBDS.html">BDS</a> extrapolates the velocity to faces with <a class="el" href="namespaceGodunov.html">Godunov</a> <a class="el" href="namespacePLM.html">PLM</a>, so "BDS" here ignores godunov_ppm, and is not available with EB. "PLIC" advects a volume fraction, not the velocity, and is not accepted here.</dd>
 <dd>
 BC_MF, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL" or "BDS" aborts, because those kernels would silently use h_bcrec/d_bcrec instead. </dd></dl>
 <div class="dynheader">
@@ -475,7 +475,7 @@ Here is the call graph for this function:</div>
 <p>Extrapolate the velocity to faces, for use as the pre-MAC velocity. </p>
 <dl class="section note"><dt>Note</dt><dd>Ghost-cell requirements: vel needs 3 filled ghost cells, or 4 for 3D <a class="el" href="namespaceEBGodunov.html">EBGodunov</a>; vel_forces needs 1; and velocity_on_eb_inflow, when given, needs 2.</dd>
 <dd>
-advection_type must be one of "Godunov", "MOL" or "BDS", matching ComputeFluxesOnBoxFromState. <a class="el" href="namespaceBDS.html">BDS</a> extrapolates the velocity to faces with <a class="el" href="namespaceGodunov.html">Godunov</a> <a class="el" href="namespacePLM.html">PLM</a>, so "BDS" here ignores godunov_ppm, and is not available with EB.</dd>
+advection_type must be one of "Godunov", "MOL" or "BDS", matching ComputeFluxesOnBoxFromState. <a class="el" href="namespaceBDS.html">BDS</a> extrapolates the velocity to faces with <a class="el" href="namespaceGodunov.html">Godunov</a> <a class="el" href="namespacePLM.html">PLM</a>, so "BDS" here ignores godunov_ppm, and is not available with EB. "PLIC" advects a volume fraction, not the velocity, and is not accepted here.</dd>
 <dd>
 This convenience overload takes neither velocity_on_eb_inflow nor BC_MF. Use the general overload below if you need either of them. </dd></dl>
 <div class="dynheader">

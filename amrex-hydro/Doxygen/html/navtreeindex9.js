@@ -1,5 +1,6 @@
 var NAVTREEINDEX9 =
 {
+"namespaceamrex.html#aed9c7481b192fb40478d50eff32554f8":[2,0,0,1121],
 "namespaceamrex.html#aeda7f41b14dd61e8cf4572dc94ec85b1":[2,0,0,839],
 "namespaceamrex.html#aede68065e25b664a64f390e487cdb110":[2,0,0,556],
 "namespaceamrex.html#aee1bca383ad00e184dd868fc1365bc9a":[2,0,0,1225],
@@ -248,6 +249,5 @@ var NAVTREEINDEX9 =
 "namespaceamrex_1_1Gpu.html#a589404293403cf894b2532d5b61df482":[2,0,0,13,14],
 "namespaceamrex_1_1Gpu.html#a5e7acbf4ee0f4a06b5ec22bf20732555":[2,0,0,13,11],
 "namespaceamrex_1_1Gpu.html#a5e9bd542c0c9e7ea73a017de372712d6":[2,0,0,13,27],
-"namespaceamrex_1_1Gpu.html#a5ee8881eb9dcf74360bb8981d1478a17":[2,0,0,13,54],
-"namespaceamrex_1_1Gpu.html#a5fe82b7247c5f8ada5de5d979a84514c":[2,0,0,13,28]
+"namespaceamrex_1_1Gpu.html#a5ee8881eb9dcf74360bb8981d1478a17":[2,0,0,13,54]
 };

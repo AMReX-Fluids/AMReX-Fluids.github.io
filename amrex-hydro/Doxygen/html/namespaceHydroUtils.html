@@ -449,11 +449,11 @@ Ghost-cell requirements, when knownFaceState is false and the edge state is pred
 </ol>
 </dd>
 <dd>
-advection_type must be one of "Godunov", "MOL" or "BDS". <a class="el" href="namespaceBDS.html">BDS</a> is not available with EB.</dd>
+advection_type must be one of "Godunov", "MOL", "BDS" or "PLIC". <a class="el" href="namespaceBDS.html">BDS</a> and <a class="el" href="namespacePLIC.html">PLIC</a> are not available with EB. For what "PLIC" needs from the caller, see "Through HydroUtils" in the <a class="el" href="namespacePLIC.html">PLIC</a> section of the documentation. On GPUs the caller must check the Courant number of each level with <a class="el" href="namespacePLIC.html#a72466f750a0925a5f8d1598b82d997bf" title="Abort unless the face Courant number, |u| dt/dx, is below 1 on every face that ComputeEdgeStateAndFlu...">PLIC::CheckCourantNumber</a> before its MFIter loop.</dd>
 <dd>
 On a level that has cut cells, the cut boxes are handled by <a class="el" href="namespaceEBGodunov.html">EBGodunov</a>, which uses <a class="el" href="namespacePLM.html">PLM</a> and adds the forces after the transverse terms. godunov_use_ppm and godunov_use_forces_in_trans are therefore ignored on every box of such a level, so that the scheme does not change from box to box and a face shared by a regular box and a cut box is computed the same way from both sides.</dd>
 <dd>
-bc_arr, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL" or "BDS" aborts, because those kernels would silently use h_bcrec/d_bcrec instead. </dd></dl>
+bc_arr, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL", "BDS" or "PLIC" aborts, because those kernels would silently use h_bcrec/d_bcrec instead (with "PLIC" the ghost cells of q carry the boundary conditions). </dd></dl>
 
 </div>
 </div>
@@ -599,11 +599,11 @@ Ghost-cell requirements, when knownFaceState is false and the edge state is pred
 </ol>
 </dd>
 <dd>
-advection_type must be one of "Godunov", "MOL" or "BDS". <a class="el" href="namespaceBDS.html">BDS</a> is not available with EB.</dd>
+advection_type must be one of "Godunov", "MOL", "BDS" or "PLIC". <a class="el" href="namespaceBDS.html">BDS</a> and <a class="el" href="namespacePLIC.html">PLIC</a> are not available with EB. For what "PLIC" needs from the caller, see "Through HydroUtils" in the <a class="el" href="namespacePLIC.html">PLIC</a> section of the documentation. On GPUs the caller must check the Courant number of each level with <a class="el" href="namespacePLIC.html#a72466f750a0925a5f8d1598b82d997bf" title="Abort unless the face Courant number, |u| dt/dx, is below 1 on every face that ComputeEdgeStateAndFlu...">PLIC::CheckCourantNumber</a> before its MFIter loop.</dd>
 <dd>
 On a level that has cut cells, the cut boxes are handled by <a class="el" href="namespaceEBGodunov.html">EBGodunov</a>, which uses <a class="el" href="namespacePLM.html">PLM</a> and adds the forces after the transverse terms. godunov_use_ppm and godunov_use_forces_in_trans are therefore ignored on every box of such a level, so that the scheme does not change from box to box and a face shared by a regular box and a cut box is computed the same way from both sides.</dd>
 <dd>
-bc_arr, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL" or "BDS" aborts, because those kernels would silently use h_bcrec/d_bcrec instead. </dd></dl>
+bc_arr, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL", "BDS" or "PLIC" aborts, because those kernels would silently use h_bcrec/d_bcrec instead (with "PLIC" the ghost cells of q carry the boundary conditions). </dd></dl>
 
 </div>
 </div>
@@ -759,11 +759,11 @@ Ghost-cell requirements, when knownFaceState is false and the edge state is pred
 </ol>
 </dd>
 <dd>
-advection_type must be one of "Godunov", "MOL" or "BDS". <a class="el" href="namespaceBDS.html">BDS</a> is not available with EB.</dd>
+advection_type must be one of "Godunov", "MOL", "BDS" or "PLIC". <a class="el" href="namespaceBDS.html">BDS</a> and <a class="el" href="namespacePLIC.html">PLIC</a> are not available with EB. For what "PLIC" needs from the caller, see "Through HydroUtils" in the <a class="el" href="namespacePLIC.html">PLIC</a> section of the documentation. On GPUs the caller must check the Courant number of each level with <a class="el" href="namespacePLIC.html#a72466f750a0925a5f8d1598b82d997bf" title="Abort unless the face Courant number, |u| dt/dx, is below 1 on every face that ComputeEdgeStateAndFlu...">PLIC::CheckCourantNumber</a> before its MFIter loop.</dd>
 <dd>
 On a level that has cut cells, the cut boxes are handled by <a class="el" href="namespaceEBGodunov.html">EBGodunov</a>, which uses <a class="el" href="namespacePLM.html">PLM</a> and adds the forces after the transverse terms. godunov_use_ppm and godunov_use_forces_in_trans are therefore ignored on every box of such a level, so that the scheme does not change from box to box and a face shared by a regular box and a cut box is computed the same way from both sides.</dd>
 <dd>
-bc_arr, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL" or "BDS" aborts, because those kernels would silently use h_bcrec/d_bcrec instead. </dd></dl>
+bc_arr, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL", "BDS" or "PLIC" aborts, because those kernels would silently use h_bcrec/d_bcrec instead (with "PLIC" the ghost cells of q carry the boundary conditions). </dd></dl>
 
 </div>
 </div>
@@ -909,11 +909,11 @@ Ghost-cell requirements, when knownFaceState is false and the edge state is pred
 </ol>
 </dd>
 <dd>
-advection_type must be one of "Godunov", "MOL" or "BDS". <a class="el" href="namespaceBDS.html">BDS</a> is not available with EB.</dd>
+advection_type must be one of "Godunov", "MOL", "BDS" or "PLIC". <a class="el" href="namespaceBDS.html">BDS</a> and <a class="el" href="namespacePLIC.html">PLIC</a> are not available with EB. For what "PLIC" needs from the caller, see "Through HydroUtils" in the <a class="el" href="namespacePLIC.html">PLIC</a> section of the documentation. On GPUs the caller must check the Courant number of each level with <a class="el" href="namespacePLIC.html#a72466f750a0925a5f8d1598b82d997bf" title="Abort unless the face Courant number, |u| dt/dx, is below 1 on every face that ComputeEdgeStateAndFlu...">PLIC::CheckCourantNumber</a> before its MFIter loop.</dd>
 <dd>
 On a level that has cut cells, the cut boxes are handled by <a class="el" href="namespaceEBGodunov.html">EBGodunov</a>, which uses <a class="el" href="namespacePLM.html">PLM</a> and adds the forces after the transverse terms. godunov_use_ppm and godunov_use_forces_in_trans are therefore ignored on every box of such a level, so that the scheme does not change from box to box and a face shared by a regular box and a cut box is computed the same way from both sides.</dd>
 <dd>
-bc_arr, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL" or "BDS" aborts, because those kernels would silently use h_bcrec/d_bcrec instead. </dd></dl>
+bc_arr, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL", "BDS" or "PLIC" aborts, because those kernels would silently use h_bcrec/d_bcrec instead (with "PLIC" the ghost cells of q carry the boundary conditions). </dd></dl>
 
 </div>
 </div>
@@ -1054,11 +1054,11 @@ Ghost-cell requirements, when knownFaceState is false and the edge state is pred
 </ol>
 </dd>
 <dd>
-advection_type must be one of "Godunov", "MOL" or "BDS". <a class="el" href="namespaceBDS.html">BDS</a> is not available with EB.</dd>
+advection_type must be one of "Godunov", "MOL", "BDS" or "PLIC". <a class="el" href="namespaceBDS.html">BDS</a> and <a class="el" href="namespacePLIC.html">PLIC</a> are not available with EB. For what "PLIC" needs from the caller, see "Through HydroUtils" in the <a class="el" href="namespacePLIC.html">PLIC</a> section of the documentation. On GPUs the caller must check the Courant number of each level with <a class="el" href="namespacePLIC.html#a72466f750a0925a5f8d1598b82d997bf" title="Abort unless the face Courant number, |u| dt/dx, is below 1 on every face that ComputeEdgeStateAndFlu...">PLIC::CheckCourantNumber</a> before its MFIter loop.</dd>
 <dd>
 On a level that has cut cells, the cut boxes are handled by <a class="el" href="namespaceEBGodunov.html">EBGodunov</a>, which uses <a class="el" href="namespacePLM.html">PLM</a> and adds the forces after the transverse terms. godunov_use_ppm and godunov_use_forces_in_trans are therefore ignored on every box of such a level, so that the scheme does not change from box to box and a face shared by a regular box and a cut box is computed the same way from both sides.</dd>
 <dd>
-bc_arr, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL" or "BDS" aborts, because those kernels would silently use h_bcrec/d_bcrec instead. </dd></dl>
+bc_arr, the position-dependent boundary conditions, is only supported with (EB)<a class="el" href="namespaceGodunov.html">Godunov</a>; passing it with "MOL", "BDS" or "PLIC" aborts, because those kernels would silently use h_bcrec/d_bcrec instead (with "PLIC" the ghost cells of q carry the boundary conditions). </dd></dl>
 
 </div>
 </div>

@@ -1,5 +1,6 @@
 var NAVTREEINDEX12 =
 {
+"namespaceamrex_1_1system.html#a60c8e89d1c5a8aa053cac5c798a805cf":[2,0,0,44,18],
 "namespaceamrex_1_1system.html#a7949dbff1ca16ed0ec3af7e50e69e496":[2,0,0,44,10],
 "namespaceamrex_1_1system.html#a7aa03601283ad804c8d14690fc825434":[2,0,0,44,9],
 "namespaceamrex_1_1system.html#a7ad609f085f43ffe0ff1bce4d12efb8f":[2,0,0,44,14],

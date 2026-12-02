@@ -15,6 +15,7 @@ var namespacePLIC =
     [ "CheckMesh", "namespacePLIC.html#aa049add7ba3ac87ced1369e3cf7cd585", null ],
     [ "ComputeEdgeStateAndFluxes", "namespacePLIC.html#ad1f0d9b52d8d9f0e8209fee9f73d4b8f", null ],
     [ "correction_apex", "namespacePLIC.html#a712c3554610e98630aa5794bc0cb35be", null ],
+    [ "CorrectiveFluxes", "namespacePLIC.html#a4277668545a51783c0af5dbbc0a03569", null ],
     [ "cut_tet_liquid", "namespacePLIC.html#a5362cb1aaf1f8d75ff78e20f34f002a2", null ],
     [ "cut_volume", "namespacePLIC.html#aea78f9a4fb03de943f6f5a3cddc28903", null ],
     [ "degenerate_normal", "namespacePLIC.html#aabd449b03841180309795c547479077e", null ],
