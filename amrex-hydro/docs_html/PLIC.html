@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Volume of fluid with PLIC &mdash; amrex-hydro 26.00-dev documentation</title>
+  <title>Volume of fluid with PLIC &mdash; amrex-hydro 26.01-dev documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=15813166" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=5fb80609"></script>
+      <script src="_static/documentation_options.js?v=a2c8394f"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -53,7 +53,10 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Volume of fluid with PLIC</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#what-the-solver-provides">What the solver provides</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#projection">Projection</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#advection">Advection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#advection">Advection</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#through-hydroutils">Through <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#reconstructions">Reconstructions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#adding-a-normal">Adding a normal</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#verification">Verification</a></li>
@@ -137,7 +140,8 @@ side <span class="math notranslate nohighlight">\(\mathbf{m} \cdot \mathbf{x} \l
 <span class="math notranslate nohighlight">\(F\)</span>, its ghost cells and the synchronization of the levels to the solver. It requires
 Cartesian coordinates and does not support embedded boundaries; <code class="docutils literal notranslate"><span class="pre">PLIC::CheckMesh</span></code> aborts on
 either. The reconstruction is selected by name, as <code class="docutils literal notranslate"><span class="pre">advection_type</span></code> is in
-<code class="docutils literal notranslate"><span class="pre">HydroUtils::ComputeFluxesOnBoxFromState</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">HydroUtils::ComputeFluxesOnBoxFromState</span></code>, which also advects <span class="math notranslate nohighlight">\(F\)</span> with
+<code class="docutils literal notranslate"><span class="pre">advection_type</span> <span class="pre">=</span> <span class="pre">&quot;PLIC&quot;</span></code>.</p>
 <section id="what-the-solver-provides">
 <h2>What the solver provides<a class="headerlink" href="#what-the-solver-provides" title="Link to this heading"></a></h2>
 <p><span class="math notranslate nohighlight">\(F\)</span> needs <code class="docutils literal notranslate"><span class="pre">PLIC::nGrowF(reconstruction)</span></code> filled ghost cells. They should</p>
@@ -244,15 +248,62 @@ the time factor of the <code class="docutils literal notranslate"><span class="p
 shared by boxes (as after a MAC projection), with one filled ghost layer, and the face Courant number
 below 1. That is checked in every build, box by box. The check waits for the GPU, so that the boxes
 of the loop do not overlap: on GPUs, check the level once with <code class="docutils literal notranslate"><span class="pre">PLIC::CheckCourantNumber</span></code> before
-the loop and pass <code class="docutils literal notranslate"><span class="pre">check_courant</span> <span class="pre">=</span> <span class="pre">false</span></code>. No ghost face beyond a domain face that is not periodic is read, whatever its boundary
-condition (an inflow profile in those ghost faces is not seen): the faces on the domain boundary stand
-in for them.</p>
+the loop and pass <code class="docutils literal notranslate"><span class="pre">check_courant</span> <span class="pre">=</span> <span class="pre">false</span></code>. No ghost face beyond a domain face that is not periodic
+is read, whatever its boundary condition (an inflow profile in those ghost faces is not seen): the
+faces on the domain boundary stand in for them.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Keep the interface on the finest level, by tagging the cells for which <code class="docutils literal notranslate"><span class="pre">PLIC::interface_band</span></code>
 holds: flux volumes do not tile across coarse/fine boundaries, which must stay in pure cells. With
 subcycling, the reflux corrections then fall in pure cells too.</p>
 </div>
+<section id="through-hydroutils">
+<h3>Through <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code><a class="headerlink" href="#through-hydroutils" title="Link to this heading"></a></h3>
+<p>A solver that advects its scalars with <code class="docutils literal notranslate"><span class="pre">HydroUtils::ComputeFluxesOnBoxFromState</span></code> can advect
+<span class="math notranslate nohighlight">\(F\)</span> with the same call and <code class="docutils literal notranslate"><span class="pre">advection_type</span> <span class="pre">=</span> <span class="pre">&quot;PLIC&quot;</span></code>, with <code class="docutils literal notranslate"><span class="pre">ncomp</span> <span class="pre">=</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">iconserv</span> <span class="pre">=</span> <span class="pre">1</span></code>
+and <code class="docutils literal notranslate"><span class="pre">is_velocity</span> <span class="pre">=</span> <span class="pre">false</span></code>. It uses the <code class="docutils literal notranslate"><span class="pre">myc_height</span></code> reconstruction:</p>
+<ul class="simple">
+<li><p>on the faces where <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> equals <code class="docutils literal notranslate"><span class="pre">u_mac</span></code> bit for bit (every face, with the overloads without
+<code class="docutils literal notranslate"><span class="pre">u_flux</span></code>),
+it gives the edge states and the geometric fluxes of <code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code>, to the
+bit;</p></li>
+<li><p>on the faces where a corrective <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> differs, even by round-off, the fluxes are PLIC’s edge states times
+<code class="docutils literal notranslate"><span class="pre">u_flux</span></code>. PLIC’s edge states are upwinded by <code class="docutils literal notranslate"><span class="pre">u_mac</span></code>: where <code class="docutils literal notranslate"><span class="pre">u_mac</span></code> is zero or of the other
+sign, the flux takes instead the <span class="math notranslate nohighlight">\(F\)</span> of the upwind cell of <code class="docutils literal notranslate"><span class="pre">u_flux</span></code>, held to [0,1], so that
+it never draws on the downwind cell, unlike the other schemes, as <span class="math notranslate nohighlight">\(F\)</span> must stay in [0,1].
+The face arrays keep PLIC’s edge states. The choice is made face by face, so the boxes sharing a
+face get the same flux. A solver that calls PLIC directly gets the same fluxes from
+<code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveFluxes</span></code>;</p></li>
+<li><p>with <code class="docutils literal notranslate"><span class="pre">knownFaceState</span></code>, the face arrays are the edge states (<code class="docutils literal notranslate"><span class="pre">iconserv</span> <span class="pre">=</span> <span class="pre">1</span></code>) or the fluxes
+(<code class="docutils literal notranslate"><span class="pre">iconserv</span> <span class="pre">=</span> <span class="pre">-1</span></code>, copied). Any other <code class="docutils literal notranslate"><span class="pre">iconserv</span></code> aborts. With edge states, the fluxes get the
+same correction as above where <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> differs from <code class="docutils literal notranslate"><span class="pre">u_mac</span></code>, so pass the <code class="docutils literal notranslate"><span class="pre">u_mac</span></code> that
+they were computed with. Unlike the other schemes, a corrective <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> then needs <code class="docutils literal notranslate"><span class="pre">u_mac</span></code>
+and <span class="math notranslate nohighlight">\(F\)</span> with one filled ghost cell, whatever <code class="docutils literal notranslate"><span class="pre">iconserv</span></code>.</p></li>
+</ul>
+<p><span class="math notranslate nohighlight">\(F\)</span> needs <code class="docutils literal notranslate"><span class="pre">PLIC::nGrowF(&quot;myc_height&quot;)</span></code> ghost cells, filled by <code class="docutils literal notranslate"><span class="pre">PLIC::FillWallGhosts</span></code>,
+which carry the boundary conditions in place of the <code class="docutils literal notranslate"><span class="pre">BCRec</span></code> arguments; <code class="docutils literal notranslate"><span class="pre">qnph</span></code>, <code class="docutils literal notranslate"><span class="pre">divu</span></code>, the
+forcing <code class="docutils literal notranslate"><span class="pre">fq</span></code>, the <code class="docutils literal notranslate"><span class="pre">godunov_*</span></code> flags, <code class="docutils literal notranslate"><span class="pre">limiter_type</span></code> and <code class="docutils literal notranslate"><span class="pre">allow_inflow_on_outflow</span></code> are not
+read. The reconstruction is always <code class="docutils literal notranslate"><span class="pre">myc_height</span></code>: a solver that advects <span class="math notranslate nohighlight">\(F\)</span> this way must
+pass <code class="docutils literal notranslate"><span class="pre">&quot;myc_height&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">PLIC::FillWallGhosts</span></code> and <code class="docutils literal notranslate"><span class="pre">PLIC::SharpFaceDensity</span></code> too, or the wall
+ghost cells and the face density come from other normals than the fluxes (or <code class="docutils literal notranslate"><span class="pre">F</span></code> has too few
+ghost cells). To call PLIC directly with another reconstruction, use
+<code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code>.</p>
+<p>On GPUs, check the Courant number of each level once with <code class="docutils literal notranslate"><span class="pre">PLIC::CheckCourantNumber</span></code> before the
+<code class="docutils literal notranslate"><span class="pre">MFIter</span></code> loop: optimized GPU builds do not check it box by box, as that waits for the GPU, and
+neither do they check that <code class="docutils literal notranslate"><span class="pre">iconserv</span></code> is 1, or -1 with <code class="docutils literal notranslate"><span class="pre">knownFaceState</span></code> (other values are then
+treated as 1). A face Courant number above 1 makes the flux volumes read beyond the data, so a GPU
+solver that skips <code class="docutils literal notranslate"><span class="pre">PLIC::CheckCourantNumber</span></code> must bound its time step some other way. CPU builds
+and debug builds check both, box by box.
+<code class="docutils literal notranslate"><span class="pre">HydroUtils::ComputeConvectiveTerm</span></code> accepts <code class="docutils literal notranslate"><span class="pre">&quot;PLIC&quot;</span></code> and adds nothing, as <span class="math notranslate nohighlight">\(F\)</span> is advected
+in conservative form. <code class="docutils literal notranslate"><span class="pre">&quot;PLIC&quot;</span></code> aborts with embedded boundaries, and
+<code class="docutils literal notranslate"><span class="pre">HydroUtils::ExtrapVelToFaces</span></code> does not accept it.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>With GNUmake, add the <code class="docutils literal notranslate"><span class="pre">PLIC</span></code> directory to the build, which defines <code class="docutils literal notranslate"><span class="pre">HYDRO_USE_PLIC</span></code>; without
+it <code class="docutils literal notranslate"><span class="pre">&quot;PLIC&quot;</span></code> aborts. The name of the build directory does not depend on it, so after adding
+<code class="docutils literal notranslate"><span class="pre">PLIC</span></code> to an existing build, run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">clean</span></code> to rebuild <code class="docutils literal notranslate"><span class="pre">Utils</span></code>.</p>
+</div>
+</section>
 </section>
 <section id="reconstructions">
 <h2>Reconstructions<a class="headerlink" href="#reconstructions" title="Link to this heading"></a></h2>
