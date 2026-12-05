@@ -1,5 +1,7 @@
 var NAVTREEINDEX3 =
 {
+"group__amrex__mpi.html#ga90d832444f2b4ad4af4c8aa56c810a98":[1,16,84],
+"group__amrex__mpi.html#ga90d832444f2b4ad4af4c8aa56c810a98":[2,0,0,31,167],
 "group__amrex__mpi.html#ga936c783bdaf304f8b6761ad1f58c63a3":[1,16,32],
 "group__amrex__mpi.html#ga936c783bdaf304f8b6761ad1f58c63a3":[2,0,0,33,19],
 "group__amrex__mpi.html#ga9397b95ec0069183061d45372eed1287":[1,16,13],
@@ -247,7 +249,5 @@ var NAVTREEINDEX3 =
 "hydro__ebgodunov__transverse__2D__K_8H_source.html":[4,0,2,11],
 "hydro__ebgodunov__transverse__3D__K_8H.html":[4,0,2,12],
 "hydro__ebgodunov__transverse__3D__K_8H_source.html":[4,0,2,12],
-"hydro__ebmol_8H.html":[4,0,3,0],
-"hydro__ebmol_8H_source.html":[4,0,3,0],
-"hydro__ebmol__edge__state_8cpp.html":[4,0,3,1]
+"hydro__ebmol_8H.html":[4,0,3,0]
 };

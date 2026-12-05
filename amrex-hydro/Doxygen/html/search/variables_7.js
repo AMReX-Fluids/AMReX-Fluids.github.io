@@ -17,7 +17,7 @@ var searchData=
   ['hdrfilenameprepost_14',['HdrFileNamePrePost',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1ParticleContainer__impl.html#a1967a72736444134d0de172ad1358743',1,'amrex::ParticleContainer_impl']]],
   ['hf_5fhalf_15',['hf_half',['../namespacePLIC.html#aacb9ecba1bb9959a0d418a30ced83190',1,'PLIC']]],
   ['hf_5fpure_5ftol_16',['hf_pure_tol',['../namespacePLIC.html#af81302f82404c47c2537090782ab1964',1,'PLIC']]],
-  ['hi_17',['hi',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1ForkJoin_1_1ComponentSet.html#aa6ebc6ce0f58172561258c343c9b0921',1,'amrex::ForkJoin::ComponentSet']]],
+  ['hi_17',['hi',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1ForkJoin_1_1ComponentSet.html#aa6ebc6ce0f58172561258c343c9b0921',1,'amrex::ForkJoin::ComponentSet::hi'],['../structPLIC_1_1PhaseMean.html#aaeffc79bae78fdeddb039c98f4c992ba',1,'PLIC::PhaseMean::hi']]],
   ['hidden_5fdirection_18',['hidden_direction',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1LPInfo.html#acbd4630a533152de976660cbd0c16310',1,'amrex::LPInfo']]],
   ['high_19',['high',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1Orientation.html#a877c697bbab9de21af4012197ba76410ae82bb2777abd5901ea82ca6721b716a8',1,'amrex::Orientation']]],
   ['hoextrap_20',['hoextrap',['https://amrex-codes.github.io/amrex/doxygen/namespaceamrex_1_1BCType.html#a2842d1189d57039c0e3551676c9910e6ada16209cc73dfa31af56264cccb73395',1,'amrex::BCType']]],

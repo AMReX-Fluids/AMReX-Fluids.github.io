@@ -1,0 +1,7 @@
+<map id="PLIC::upwind_fraction" name="PLIC::upwind_fraction">
+<area shape="rect" id="Node000001" title="F of the upwind cell of the low face of cell iv in direction dir (see upwind_cell)...." alt="" coords="5,32,167,60"/>
+<area shape="rect" id="Node000002" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$group__amrex__utilities.html#gadb8466789f019161c7722f92d6587f75" title=" " alt="" coords="225,5,338,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="167,32,212,28,207,30,168,37"/>
+<area shape="rect" id="Node000003" href="$namespacePLIC.html#a43ab9ccd2cb059ac185f338648b47038" title="The upwind cell of the low face of cell iv in direction dir, for a flow u along dir: the cell below t..." alt="" coords="215,57,349,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="167,54,202,60,197,61,167,59"/>
+</map>

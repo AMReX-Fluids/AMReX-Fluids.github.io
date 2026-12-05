@@ -1,0 +1,20 @@
+<map id="PLIC::CorrectiveMassMomentumFluxes" name="PLIC::CorrectiveMassMomentumFluxes">
+<area shape="rect" id="Node000001" title="The counterpart of CorrectiveFluxes for the mass and momentum fluxes: overwrite them on the faces whe..." alt="" coords="5,126,239,171"/>
+<area shape="rect" id="Node000002" href="$namespacePLIC.html#a9b7f0d4b583ceed7758e5079945e8bfb" title="The liquid fraction carried through the low face of cell iv in direction dir by a corrective velocity..." alt="" coords="292,7,471,34"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="156,124,215,87,286,50,320,39,315,41,288,55,218,92,159,128"/>
+<area shape="rect" id="Node000005" href="$namespacePLIC.html#a43ab9ccd2cb059ac185f338648b47038" title="The upwind cell of the low face of cell iv in direction dir, for a flow u along dir: the cell below t..." alt="" coords="733,57,868,85"/>
+<area shape="poly" id="edge9_Node000001_Node000005" title=" " alt="" coords="181,123,232,107,286,94,403,78,521,69,721,68,715,70,521,75,404,83,287,99,234,112,184,128"/>
+<area shape="rect" id="Node000006" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$namespaceamrex.html#a0a525af3444a2814c6dbda9e71a965a5" title=" " alt="" coords="298,108,464,136"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="239,134,285,131,280,133,240,139"/>
+<area shape="rect" id="Node000007" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$namespaceamrex.html#a49108631fbe797e0b4f4532332081e86" title=" " alt="" coords="328,160,434,188"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="239,157,316,166,310,168,240,163"/>
+<area shape="rect" id="Node000008" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$namespaceamrex.html#a574742f7a965fc7a10888ee0e6d379c3" title=" " alt="" coords="312,212,451,240"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="196,169,287,197,317,207,312,207,286,202,196,174"/>
+<area shape="rect" id="Node000009" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$group__amrex__index__space.html#ga28508323d997598b646624d29783b445" title=" " alt="" coords="287,264,476,292"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="154,169,215,209,288,249,308,259,303,258,286,254,212,214,153,174"/>
+<area shape="rect" id="Node000003" href="$namespacePLIC.html#a4ac28371b5f6ca35019460bec84e3521" title="F of the upwind cell of the low face of cell iv in direction dir (see upwind_cell)...." alt="" coords="524,7,685,34"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="471,18,511,20,505,21,472,23"/>
+<area shape="rect" id="Node000004" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$group__amrex__utilities.html#gadb8466789f019161c7722f92d6587f75" title=" " alt="" coords="744,5,857,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="685,17,731,19,725,20,686,23"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="661,32,732,53,727,53,661,38"/>
+</map>

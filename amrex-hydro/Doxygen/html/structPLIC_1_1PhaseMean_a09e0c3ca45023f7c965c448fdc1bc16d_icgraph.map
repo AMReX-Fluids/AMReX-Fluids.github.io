@@ -1,0 +1,5 @@
+<map id="PLIC::PhaseMean::add" name="PLIC::PhaseMean::add">
+<area shape="rect" id="Node000001" title=" " alt="" coords="295,5,459,33"/>
+<area shape="rect" id="Node000002" href="$namespacePLIC.html#a73e39526fb6b81c24027b184a1b57705" title="Mass and momentum crossing the low face of cell (i,j,k) in direction dir, per cell volume,..." alt="" coords="5,5,247,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="276,19,247,22,247,17,282,19"/>
+</map>

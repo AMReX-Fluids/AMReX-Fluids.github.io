@@ -1,0 +1,68 @@
+<map id="PLIC::face_flux_volume" name="PLIC::face_flux_volume">
+<area shape="rect" id="Node000001" title="flux_volume_liquid of the low face of cell (i,j,k), in coordinates relative to the face,..." alt="" coords="5,559,178,586"/>
+<area shape="rect" id="Node000002" href="$namespacePLIC.html#a96a9530c77b6288fcfafad57db519abc" title="Liquid volume in the flux volume of the low face of cell (i,j,k) in direction dir,..." alt="" coords="226,235,406,262"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="100,557,294,274,299,276,105,560"/>
+<area shape="rect" id="Node000025" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$group__amrex__index__space.html#ga76fbe1062cee2e63648f5a448ea82ea4" title=" " alt="" coords="266,609,366,637"/>
+<area shape="poly" id="edge37_Node000001_Node000025" title=" " alt="" coords="156,584,253,608,248,610,155,590"/>
+<area shape="rect" id="Node000026" href="$namespacePLIC.html#ac325cd683e583ebb3733881ace5e7183" title="The accessor a with its origin moved to cell (di,dj,dk): the result at (0,0,0) is a at (di,..." alt="" coords="682,585,812,613"/>
+<area shape="poly" id="edge38_Node000001_Node000026" title=" " alt="" coords="178,573,667,593,666,599,178,579"/>
+<area shape="rect" id="Node000003" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$group__amrex__utilities.html#gadb8466789f019161c7722f92d6587f75" title=" " alt="" coords="897,211,1010,238"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="382,232,454,221,571,212,689,211,884,219,879,221,688,216,571,218,454,226,384,236"/>
+<area shape="rect" id="Node000004" href="$namespacePLIC.html#a5362cb1aaf1f8d75ff78e20f34f002a2" title="Liquid volume of a tetrahedron: cut along the mesh planes into one piece per cell,..." alt="" coords="468,312,613,340"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="358,260,486,305,481,307,359,266"/>
+<area shape="rect" id="Node000005" href="$namespacePLIC.html#ac067b4d89fa92b6f12f7fc17111ae8f1" title="Cut a tetrahedron along the mesh planes into one piece per cell and call visit(piece,..." alt="" coords="675,364,819,408"/>
+<area shape="poly" id="edge24_Node000002_Node000005" title=" " alt="" coords="331,260,383,306,418,330,455,349,506,365,560,376,662,387,657,388,559,381,505,370,453,354,415,334,380,310,331,265"/>
+<area shape="rect" id="Node000017" href="$namespacePLIC.html#a5d5571f3ce9ccb4da6d70eb0c0a210d1" title="The flux volume of the low face of cell (i,j,k) in direction dir." alt="" coords="678,108,816,136"/>
+<area shape="poly" id="edge20_Node000002_Node000017" title=" " alt="" coords="330,232,382,191,416,169,453,151,506,136,561,125,665,119,661,121,562,131,507,141,455,156,419,174,385,195,334,236"/>
+<area shape="rect" id="Node000019" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$namespaceamrex.html#a0a525af3444a2814c6dbda9e71a965a5" title=" " alt="" coords="458,5,624,33"/>
+<area shape="poly" id="edge25_Node000002_Node000019" title=" " alt="" coords="320,233,337,195,366,144,404,90,427,65,452,44,464,38,461,42,456,48,431,69,408,94,370,147,342,198,325,236"/>
+<area shape="rect" id="Node000020" href="$namespacePLIC.html#a71f83d312329a162409f864b1f34e564" title="Whether a flux volume lies in pure cells only, from its bounding box: it then needs no cutting." alt="" coords="454,457,627,485"/>
+<area shape="poly" id="edge26_Node000002_Node000020" title=" " alt="" coords="329,260,384,323,456,399,511,448,506,447,452,402,380,326,329,266"/>
+<area shape="rect" id="Node000022" href="$structPLIC_1_1FluxVolume.html#a3a0782435bd744f9d7ba187feb67cf65" title="Tetrahedron n: the fan of the boundary from a, with outward triangles, then the correction from o ove..." alt="" coords="460,57,621,85"/>
+<area shape="poly" id="edge33_Node000002_Node000022" title=" " alt="" coords="325,232,375,170,412,133,453,101,478,90,474,93,455,105,415,137,379,174,329,236"/>
+<area shape="rect" id="Node000023" href="$namespacePLIC.html#a4ac28371b5f6ca35019460bec84e3521" title="F of the upwind cell of the low face of cell iv in direction dir (see upwind_cell)...." alt="" coords="460,235,621,262"/>
+<area shape="poly" id="edge34_Node000002_Node000023" title=" " alt="" coords="405,246,447,247,442,250,407,251"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="591,338,663,360,658,361,591,343"/>
+<area shape="rect" id="Node000015" href="$namespacePLIC.html#ab2cda03638716625f6f563c59ebac1b0" title="Liquid volume of a piece of tetrahedron lying within cell (i,j,k)." alt="" coords="679,312,815,340"/>
+<area shape="poly" id="edge15_Node000004_Node000015" title=" " alt="" coords="613,323,667,325,661,327,614,328"/>
+<area shape="poly" id="edge7_Node000005_Node000003" title=" " alt="" coords="802,361,817,349,833,327,840,305,847,282,865,259,886,247,891,244,869,262,852,284,845,306,838,329,821,353,805,365"/>
+<area shape="rect" id="Node000006" href="$namespacePLIC.html#a636fca9dfc9b462457c19dd1dea1126b" title=" " alt="" coords="1094,265,1230,293"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="798,361,817,349,831,337,840,325,850,314,866,303,919,285,974,275,1029,270,1081,272,1076,273,1029,275,975,280,920,290,868,308,853,318,844,328,835,341,820,353,800,365"/>
+<area shape="rect" id="Node000008" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$group__amrex__fab__containers.html#gafad6a65d8f99b00c14e8de32e2806fd7" title=" " alt="" coords="896,529,1012,557"/>
+<area shape="poly" id="edge8_Node000005_Node000008" title=" " alt="" coords="765,406,808,459,837,487,868,512,886,523,881,523,865,516,833,491,804,463,763,411"/>
+<area shape="rect" id="Node000009" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$group__amrex__utilities.html#ga9d99cb1523b9f336dad742f6a15bdf59" title=" " alt="" coords="904,475,1004,502"/>
+<area shape="poly" id="edge9_Node000005_Node000009" title=" " alt="" coords="780,406,822,433,868,458,891,470,886,469,866,463,819,437,779,411"/>
+<area shape="rect" id="Node000010" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$group__amrex__utilities.html#ga66e2eab6a08dc06e8892a05efdc832c7" title=" " alt="" coords="906,421,1002,449"/>
+<area shape="poly" id="edge10_Node000005_Node000010" title=" " alt="" coords="819,400,894,420,888,420,819,406"/>
+<area shape="rect" id="Node000011" href="$namespacePLIC.html#a147a46d36ddbee116ec67193d9b658bd" title="Split a tetrahedron by the plane where the vertex values d vanish." alt="" coords="899,369,1009,397"/>
+<area shape="poly" id="edge11_Node000005_Node000011" title=" " alt="" coords="819,382,886,384,881,385,820,388"/>
+<area shape="rect" id="Node000014" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$group__amrex__fab__containers.html#ga00ddc55986bb8cc48ba98491e5d5ba52" title=" " alt="" coords="894,581,1014,609"/>
+<area shape="poly" id="edge14_Node000005_Node000014" title=" " alt="" coords="758,406,775,443,799,486,830,529,868,566,883,577,877,576,865,571,826,533,794,488,770,445,756,411"/>
+<area shape="rect" id="Node000007" href="$namespacePLIC.html#a8a051e2a61d73d5497c6a27292b6e4db" title="Signed volume of the tetrahedron with apex o over the triangle (a,b,c): positive when the triangle&#39;s ..." alt="" coords="1283,185,1440,213"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="1198,262,1308,220,1313,218,1200,267"/>
+<area shape="rect" id="Node000012" href="$namespacePLIC.html#a2a2e317f1755e235b6aac62bf9588dda" title=" " alt="" coords="1121,317,1203,345"/>
+<area shape="poly" id="edge12_Node000011_Node000012" title=" " alt="" coords="1009,367,1109,344,1104,346,1010,372"/>
+<area shape="rect" id="Node000013" href="$namespacePLIC.html#a3f9be94080ab7e06fd93cb3f790304c7" title="Tetrahedra filling the prism with triangles p, q and edges p&#45;q." alt="" coords="1089,369,1235,397"/>
+<area shape="poly" id="edge13_Node000011_Node000013" title=" " alt="" coords="1009,381,1076,383,1071,384,1009,386"/>
+<area shape="rect" id="Node000016" href="$namespacePLIC.html#a3e58e380e84e3f533c7c5475bc171dac" title="Volume of the part of a tetrahedron of volume vol on the liquid side of the plane m...." alt="" coords="867,317,1041,345"/>
+<area shape="poly" id="edge16_Node000015_Node000016" title=" " alt="" coords="815,325,853,328,848,329,816,330"/>
+<area shape="poly" id="edge17_Node000016_Node000006" title=" " alt="" coords="1012,314,1091,297,1086,298,1013,319"/>
+<area shape="poly" id="edge18_Node000016_Node000012" title=" " alt="" coords="1041,329,1108,331,1103,332,1042,334"/>
+<area shape="poly" id="edge19_Node000016_Node000013" title=" " alt="" coords="1013,343,1091,365,1086,365,1012,348"/>
+<area shape="poly" id="edge21_Node000017_Node000003" title=" " alt="" coords="786,134,820,152,844,175,854,185,868,196,885,206,880,206,865,200,850,189,840,178,817,156,786,139"/>
+<area shape="poly" id="edge23_Node000017_Node000007" title=" " alt="" coords="816,124,1041,145,1271,182,1266,183,1041,150,816,129"/>
+<area shape="rect" id="Node000018" href="$namespacePLIC.html#a712c3554610e98630aa5794bc0cb35be" title="Apex o of the two tetrahedra (o,a,c,e) and (o,a,b,c) added on a traced face (a,b,c,..." alt="" coords="873,159,1034,186"/>
+<area shape="poly" id="edge22_Node000017_Node000018" title=" " alt="" coords="806,134,882,154,877,155,807,139"/>
+<area shape="poly" id="edge27_Node000020_Node000009" title=" " alt="" coords="627,472,891,485,885,486,628,477"/>
+<area shape="poly" id="edge28_Node000020_Node000010" title=" " alt="" coords="627,461,893,440,888,441,628,466"/>
+<area shape="rect" id="Node000021" href="$namespacePLIC.html#a2fdcf80678f685be7c834f25af787821" title="Whether the cells [lo, hi], limited to bx, are all gas or all liquid." alt="" coords="685,533,809,561"/>
+<area shape="poly" id="edge29_Node000020_Node000021" title=" " alt="" coords="581,483,695,527,690,527,580,488"/>
+<area shape="poly" id="edge30_Node000021_Node000003" title=" " alt="" coords="755,531,816,419,829,387,837,361,847,335,864,304,891,273,919,250,924,247,895,276,869,307,852,337,842,362,834,389,821,422,759,535"/>
+<area shape="poly" id="edge31_Node000021_Node000008" title=" " alt="" coords="809,543,883,544,878,545,809,549"/>
+<area shape="poly" id="edge32_Node000021_Node000014" title=" " alt="" coords="809,559,882,578,876,578,809,564"/>
+<area shape="poly" id="edge35_Node000023_Node000003" title=" " alt="" coords="621,241,884,228,879,230,622,246"/>
+<area shape="rect" id="Node000024" href="$namespacePLIC.html#a43ab9ccd2cb059ac185f338648b47038" title="The upwind cell of the low face of cell iv in direction dir, for a flow u along dir: the cell below t..." alt="" coords="680,260,814,288"/>
+<area shape="poly" id="edge36_Node000023_Node000024" title=" " alt="" coords="621,256,667,263,662,264,622,261"/>
+<area shape="poly" id="edge39_Node000026_Node000008" title=" " alt="" coords="800,582,882,562,888,561,801,587"/>
+<area shape="poly" id="edge40_Node000026_Node000014" title=" " alt="" coords="812,595,881,597,876,597,812,601"/>
+</map>

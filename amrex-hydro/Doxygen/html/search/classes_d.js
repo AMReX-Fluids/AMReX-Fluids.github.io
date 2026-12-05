@@ -22,8 +22,9 @@ var searchData=
   ['nodetreewithsize_19',['NodeTreeWithSize',['https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1CArena_1_1NodeTreeWithSize.html',1,'amrex::CArena']]],
   ['nolimiter_20',['nolimiter',['../structPPM_1_1nolimiter.html',1,'PPM']]],
   ['nolocalcopy_21',['NoLocalCopy',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1NonLocalBC_1_1NoLocalCopy.html',1,'amrex::NonLocalBC']]],
-  ['nosyncregion_22',['NoSyncRegion',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1Gpu_1_1NoSyncRegion.html',1,'amrex::Gpu']]],
-  ['nullinterphook_23',['NullInterpHook',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1NullInterpHook.html',1,'amrex']]],
-  ['numcells_24',['NumCells',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1EBCellFlagFab_1_1NumCells.html',1,'amrex::EBCellFlagFab']]],
-  ['numcomps_25',['NumComps',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1NumComps.html',1,'amrex']]]
+  ['nopiecevisit_22',['NoPieceVisit',['../structPLIC_1_1NoPieceVisit.html',1,'PLIC']]],
+  ['nosyncregion_23',['NoSyncRegion',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1Gpu_1_1NoSyncRegion.html',1,'amrex::Gpu']]],
+  ['nullinterphook_24',['NullInterpHook',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1NullInterpHook.html',1,'amrex']]],
+  ['numcells_25',['NumCells',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1EBCellFlagFab_1_1NumCells.html',1,'amrex::EBCellFlagFab']]],
+  ['numcomps_26',['NumComps',['https://amrex-codes.github.io/amrex/doxygen/structamrex_1_1NumComps.html',1,'amrex']]]
 ];

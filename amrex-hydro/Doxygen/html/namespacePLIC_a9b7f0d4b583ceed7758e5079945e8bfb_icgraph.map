@@ -1,0 +1,7 @@
+<map id="PLIC::corrective_fraction" name="PLIC::corrective_fraction">
+<area shape="rect" id="Node000001" title="The liquid fraction carried through the low face of cell iv in direction dir by a corrective velocity..." alt="" coords="287,36,466,64"/>
+<area shape="rect" id="Node000002" href="$namespacePLIC.html#a4277668545a51783c0af5dbbc0a03569" title="Overwrite the fluxes from ComputeEdgeStateAndFluxes on the faces where a corrective velocity u_flux d..." alt="" coords="39,5,205,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="269,38,206,32,206,27,274,37"/>
+<area shape="rect" id="Node000003" href="$namespacePLIC.html#a1f96fdadbf463dbd2b1a59ca42df5064" title="The counterpart of CorrectiveFluxes for the mass and momentum fluxes: overwrite them on the faces whe..." alt="" coords="5,57,239,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="269,62,239,68,239,63,274,62"/>
+</map>

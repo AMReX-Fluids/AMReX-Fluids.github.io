@@ -1,0 +1,21 @@
+<map id="PLIC::upwind_cell" name="PLIC::upwind_cell">
+<area shape="rect" id="Node000001" title="The upwind cell of the low face of cell iv in direction dir, for a flow u along dir: the cell below t..." alt="" coords="1014,43,1148,71"/>
+<area shape="rect" id="Node000002" href="$namespacePLIC.html#a1f96fdadbf463dbd2b1a59ca42df5064" title="The counterpart of CorrectiveFluxes for the mass and momentum fluxes: overwrite them on the faces whe..." alt="" coords="295,34,528,79"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="996,58,528,59,528,54,1000,55"/>
+<area shape="rect" id="Node000003" href="$namespacePLIC.html#a73e39526fb6b81c24027b184a1b57705" title="Mass and momentum crossing the low face of cell (i,j,k) in direction dir, per cell volume,..." alt="" coords="5,43,247,71"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="996,42,965,41,777,21,630,10,483,10,295,25,237,33,184,45,182,40,236,28,294,19,483,5,630,5,778,16,966,35,1001,42"/>
+<area shape="rect" id="Node000004" href="$namespacePLIC.html#a4ac28371b5f6ca35019460bec84e3521" title="F of the upwind cell of the low face of cell iv in direction dir (see upwind_cell)...." alt="" coords="804,96,966,124"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1015,75,939,98,938,93,1010,76"/>
+<area shape="rect" id="Node000005" href="$namespacePLIC.html#a9b7f0d4b583ceed7758e5079945e8bfb" title="The liquid fraction carried through the low face of cell iv in direction dir by a corrective velocity..." alt="" coords="576,96,756,124"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="786,110,756,113,756,107,791,110"/>
+<area shape="rect" id="Node000007" href="$namespacePLIC.html#a96a9530c77b6288fcfafad57db519abc" title="Liquid volume in the flux volume of the low face of cell (i,j,k) in direction dir,..." alt="" coords="576,152,756,180"/>
+<area shape="poly" id="edge7_Node000004_Node000007" title=" " alt="" coords="816,128,724,154,723,149,811,129"/>
+<area shape="poly" id="edge6_Node000005_Node000002" title=" " alt="" coords="579,93,521,82,521,77,585,93"/>
+<area shape="rect" id="Node000006" href="$namespacePLIC.html#a4277668545a51783c0af5dbbc0a03569" title="Overwrite the fluxes from ComputeEdgeStateAndFluxes on the faces where a corrective velocity u_flux d..." alt="" coords="328,103,494,131"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="558,113,495,117,495,112,564,113"/>
+<area shape="rect" id="Node000008" href="$namespacePLIC.html#a6ae108fc58949c32bb585fbf1823a132" title="flux_volume_liquid of the low face of cell (i,j,k), in coordinates relative to the face,..." alt="" coords="325,155,498,183"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="558,167,498,171,498,165,563,167"/>
+<area shape="poly" id="edge10_Node000008_Node000003" title=" " alt="" coords="319,150,294,145,213,109,150,74,151,68,216,104,296,140,324,151"/>
+<area shape="rect" id="Node000009" href="$namespacePLIC.html#ab71fc263b9adcde3a8c07329fd58bfa3" title="Signed liquid volume crossing the low face of cell (i,j,k) in direction dir, per cell volume,..." alt="" coords="46,155,206,183"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="307,169,206,171,206,166,312,169"/>
+</map>

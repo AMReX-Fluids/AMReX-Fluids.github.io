@@ -99,7 +99,7 @@ $(function(){initNavTree('structPLIC_1_1PhaseDensity.html','','structPLIC_1_1Pha
 </div><!--header-->
 <div class="contents">
 
-<p>The density of one phase for SharpFaceDensity: a value, or a cell-centered field.  
+<p>The density of one phase: a value, or a cell-centered field. SharpFaceDensity takes it as is; the per-box mass and momentum fluxes take its const_array.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="hydro__plic_8H_source.html">hydro_plic.H</a>&gt;</code></p>
@@ -108,7 +108,7 @@ Collaboration diagram for PLIC::PhaseDensity:</div>
 <div class="dyncontent">
 <div class="center"><img src="structPLIC_1_1PhaseDensity__coll__graph.png" border="0" usemap="#aPLIC_1_1PhaseDensity_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aPLIC_1_1PhaseDensity_coll__map" id="aPLIC_1_1PhaseDensity_coll__map">
-<area shape="rect" title="The density of one phase for SharpFaceDensity: a value, or a cell&#45;centered field." alt="" coords="2801,759,2947,787"/>
+<area shape="rect" title="The density of one phase: a value, or a cell&#45;centered field. SharpFaceDensity takes it as is; the per..." alt="" coords="2801,759,2947,787"/>
 <area shape="rect" target="_parent" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1MultiFab.html" title=" " alt="" coords="2590,759,2717,787"/>
 <area shape="poly" title=" " alt="" coords="2732,770,2803,772,2798,774,2733,776"/>
 <area shape="rect" target="_parent" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1FabArray.html" title=" " alt="" coords="2317,759,2541,787"/>
@@ -242,6 +242,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a6b2ac4a9ac85eb349b2a4d1d95da0a32" id="r_a6b2ac4a9ac85eb349b2a4d1d95da0a32"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b2ac4a9ac85eb349b2a4d1d95da0a32">PhaseDensity</a> (<a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#ga13aca66f1dfdd1c3e59b542429577082">amrex::Real</a> a_value) noexcept</td></tr>
 <tr class="memitem:a3b3dbb9dafeda8ed9ed5434a5874463d" id="r_a3b3dbb9dafeda8ed9ed5434a5874463d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b3dbb9dafeda8ed9ed5434a5874463d">PhaseDensity</a> (<a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1MultiFab.html">amrex::MultiFab</a> const &amp;a_field) noexcept</td></tr>
 <tr class="memitem:ad417164475e526ea6816d194c490ade9" id="r_ad417164475e526ea6816d194c490ade9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad417164475e526ea6816d194c490ade9">PhaseDensity</a> (<a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1MultiFab.html">amrex::MultiFab</a> &amp;&amp;a_field)=delete</td></tr>
+<tr class="memitem:ab0bb78ca05a04d2545e04ae0ebe7cca7" id="r_ab0bb78ca05a04d2545e04ae0ebe7cca7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPLIC_1_1PhaseDensityArray.html">PhaseDensityArray</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0bb78ca05a04d2545e04ae0ebe7cca7">const_array</a> (<a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1MFIter.html">amrex::MFIter</a> const &amp;mfi) const noexcept</td></tr>
+<tr class="memdesc:ab0bb78ca05a04d2545e04ae0ebe7cca7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The density on the box of mfi, for the per-box functions.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -249,7 +251,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a64d291d926f316b2ad476b2685dcee00" id="r_a64d291d926f316b2ad476b2685dcee00"><td class="memItemLeft" align="right" valign="top"><a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1MultiFab.html">amrex::MultiFab</a> const  *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64d291d926f316b2ad476b2685dcee00">field</a> = nullptr</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The density of one phase for SharpFaceDensity: a value, or a cell-centered field. </p>
+<div class="textblock"><p>The density of one phase: a value, or a cell-centered field. SharpFaceDensity takes it as is; the per-box mass and momentum fluxes take its const_array. </p>
 <p>The field is the density of that phase, not the mixture density: it is defined in every cell, extended across the interface by the solver (a low Mach solver may give the gas density from its temperature and composition everywhere). It has the layout of the F given to SharpFaceDensity and one filled ghost layer, and a face takes the arithmetic mean of the two cells beside it. A phase density that varies along gravity is then balanced exactly away from the interface; on a face cut by the interface rho_face is off by at most |grad rho| h / 8, as the phase's part of the segment between the cell centers has its mean density at its own middle rather than at the face. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a6b2ac4a9ac85eb349b2a4d1d95da0a32" name="a6b2ac4a9ac85eb349b2a4d1d95da0a32"></a>
@@ -324,6 +326,34 @@ Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ab0bb78ca05a04d2545e04ae0ebe7cca7" name="ab0bb78ca05a04d2545e04ae0ebe7cca7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0bb78ca05a04d2545e04ae0ebe7cca7">&#9670;&#160;</a></span>const_array()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPLIC_1_1PhaseDensityArray.html">PhaseDensityArray</a> PLIC::PhaseDensity::const_array </td>
+          <td>(</td>
+          <td class="paramtype"><a class="elRef" href="https://amrex-codes.github.io/amrex/doxygen/classamrex_1_1MFIter.html">amrex::MFIter</a> const &amp;</td>          <td class="paramname"><span class="paramname"><em>mfi</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The density on the box of mfi, for the per-box functions. </p>
 
 </div>
 </div>

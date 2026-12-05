@@ -1,5 +1,6 @@
 var hydro__plic__K_8H =
 [
+    [ "PLIC::PhaseDensityArray", "structPLIC_1_1PhaseDensityArray.html", "structPLIC_1_1PhaseDensityArray" ],
     [ "PLIC::cell_fraction", "namespacePLIC.html#aaaafc1be5c4da8ac15a923b6325312f9", null ],
     [ "PLIC::cut_volume", "namespacePLIC.html#aea78f9a4fb03de943f6f5a3cddc28903", null ],
     [ "PLIC::face_segment_fraction", "namespacePLIC.html#a73791ade977b7b8a375f54af0ac9c4d2", null ],

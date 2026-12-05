@@ -1,5 +1,5 @@
 <map id="PLIC::PhaseDensity" name="PLIC::PhaseDensity">
-<area shape="rect" id="Node000001" title="The density of one phase for SharpFaceDensity: a value, or a cell&#45;centered field." alt="" coords="2801,759,2947,787"/>
+<area shape="rect" id="Node000001" title="The density of one phase: a value, or a cell&#45;centered field. SharpFaceDensity takes it as is; the per..." alt="" coords="2801,759,2947,787"/>
 <area shape="rect" id="Node000002" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$classamrex_1_1MultiFab.html" title=" " alt="" coords="2590,759,2717,787"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2732,770,2803,772,2798,774,2733,776"/>
 <area shape="rect" id="Node000003" href="/home/runner/work/AMReX-Hydro/AMReX-Hydro/amrex-doxygen-web.tag.xml$classamrex_1_1FabArray.html" title=" " alt="" coords="2317,759,2541,787"/>
