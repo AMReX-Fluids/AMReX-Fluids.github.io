@@ -1058,6 +1058,7 @@ var namespaces_dup =
       [ "KeyValuePair", "https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a318b624739e2ba93eddbcd7bf0b46be4", null ],
       [ "Long", "https://amrex-codes.github.io/amrex/doxygen/group__amrex__arithmetic__types.html#gad7eaa2cf8545bf00c83aafc1955036d8", null ],
       [ "MaxResSteadyClock", "https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a37325e34a48055e4a72ec4078f5685fa", null ],
+      [ "MLABecLapDrift", "https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#a1f9d6281114850ec17e0dd9dbb6f1ec1", null ],
       [ "MLABecLaplacian", "https://amrex-codes.github.io/amrex/doxygen/group__amrex__solver__mlmg.html#ga8fa5f5f75c7efc3ebccc3b680cdf8ce8", null ],
       [ "MLALaplacian", "https://amrex-codes.github.io/amrex/doxygen/namespaceamrex.html#ab415e426945ff3330bf958c0e709c465", null ],
       [ "MLCellABecLap", "https://amrex-codes.github.io/amrex/doxygen/group__amrex__solver__mlmg.html#gae73544cf9cd51a1aca22cf0aa1005b8b", null ],

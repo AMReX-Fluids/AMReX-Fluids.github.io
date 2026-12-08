@@ -67,14 +67,14 @@ var NAVTREEINDEX =
 "group__amrex__mpi.html#ga90d832444f2b4ad4af4c8aa56c810a98",
 "hydro__ebmol_8H_source.html",
 "namespacePPM.html#afde008f2efff2705e2231ca88ed08ff5a742b9872942c5c229f854566a53c9d40",
-"namespaceamrex.html#a3a1f7e68f20565641018d79b0d17e6bb",
-"namespaceamrex.html#a7278398ae22bad2f16e57fd59739d4e7",
-"namespaceamrex.html#aaf22588c7b0bb6c22716656d04ed0122",
-"namespaceamrex.html#aeb028d29f68c1aea92c12903a8bfa262",
-"namespaceamrex_1_1Gpu.html#a3abad1fb37ce40b710326ae2d9ab208c",
-"namespaceamrex_1_1ParallelContext.html#ad646518957376d74f099923ef26e20c9",
-"namespaceamrex_1_1sundials.html#abffe63203970e83625b191d35d5b1cd4",
-"structPPM_1_1wenoz.html#a894c4b2dea7e52c0b966def16363c948"
+"namespaceamrex.html#a39f76f6e73c0e979aa001c938f6f8172",
+"namespaceamrex.html#a722bdb2ff8080546e422629c4a18ac6e",
+"namespaceamrex.html#aaefa4d8cac62bdddcc47cdc8899ed79f",
+"namespaceamrex.html#aeaa559cd77a4c889c84b144f59a6e35c",
+"namespaceamrex_1_1Gpu.html#a39c6894dcdb993d9e4455d7d418947b9",
+"namespaceamrex_1_1ParallelContext.html#ac26f1dbbabf3488677245bcfa325a34f",
+"namespaceamrex_1_1sundials.html#abf6b47f72923c8ef9f360c6a93289a18",
+"structPPM_1_1wenoz.html#a872d1bc9b592662b12a9a62ca02082b0"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
