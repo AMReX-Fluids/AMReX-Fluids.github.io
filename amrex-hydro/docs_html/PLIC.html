@@ -51,16 +51,29 @@
 <li class="toctree-l1"><a class="reference internal" href="Schemes.html">Advection Schemes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Projections.html">Projection Methods</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Volume of fluid with PLIC</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#what-the-solver-provides">What the solver provides</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#projection">Projection</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#advection">Advection</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#notation">Notation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reconstruction-api-ref-plic-fitplanes">Reconstruction (API ref. PLIC::FitPlanes)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#volume-and-plane-constant">Volume and plane constant</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#normals">Normals</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ghost-cells">Ghost cells</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#wall-ghost-cells-api-ref-plic-fillwallghosts">Wall ghost cells (API ref. PLIC::FillWallGhosts)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#advection-api-ref-plic-computeedgestateandfluxes">Advection (API ref. PLIC::ComputeEdgeStateAndFluxes)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#flux-volumes">Flux volumes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fluxes-and-edge-states">Fluxes and edge states</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#non-zero-divergence">Non-zero divergence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#amr-and-time-stepping">AMR and time stepping</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#corrective-velocities-api-ref-plic-correctivefluxes">Corrective velocities (API ref. PLIC::CorrectiveFluxes)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#through-hydroutils">Through <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#momentum">Momentum</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#reconstructions">Reconstructions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#adding-a-normal">Adding a normal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#face-density-api-ref-plic-sharpfacedensity">Face density (API ref. PLIC::SharpFaceDensity)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#mass-and-momentum-api-ref-plic-computemassmomentumfluxes">Mass and momentum (API ref. PLIC::ComputeMassMomentumFluxes)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#a-time-step">A time step</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#extending-the-library">Extending the library</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#verification">Verification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#limitations">Limitations</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="bcs.html">Boundary Conditions</a></li>
@@ -132,26 +145,181 @@
 \newcommand{\area}{\mathcal{A}}\]</div>
 <section id="volume-of-fluid-with-plic">
 <span id="plic"></span><h1>Volume of fluid with PLIC<a class="headerlink" href="#volume-of-fluid-with-plic" title="Link to this heading"></a></h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">PLIC</span></code> directory provides geometric volume-of-fluid transport with a piecewise-linear
-interface calculation, for any AMReX-based solver. The interface in a cell is the plane
-<span class="math notranslate nohighlight">\(\mathbf{m} \cdot \mathbf{x} = \alpha\)</span> in unit-cube cell coordinates, with the liquid on the
-side <span class="math notranslate nohighlight">\(\mathbf{m} \cdot \mathbf{x} \le \alpha\)</span>, and the plane is fixed by the volume fraction
-<span class="math notranslate nohighlight">\(F\)</span> of the cell through the analytic relations of Scardovelli &amp; Zaleski (JCP 164, 2000).</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">PLIC</span></code> directory provides geometric volume-of-fluid (VOF) transport with a piecewise-linear
+interface calculation (PLIC), for any AMReX-based solver of two-phase flow. The two phases are
+called liquid and gas. The state is the volume fraction <span class="math notranslate nohighlight">\(F\)</span>, the fraction of each cell that
+holds liquid, and it obeys</p>
+<div class="math notranslate nohighlight" id="equation-plic-vof">
+<span class="eqno">(18)<a class="headerlink" href="#equation-plic-vof" title="Link to this equation"></a></span>\[\frac{\partial F}{\partial t} + \nabla \cdot (\U F) = F \, \nabla \cdot \U,\]</div>
+<p>whose right side vanishes for a divergence-free velocity, and where the liquid is incompressible
+(<a class="reference internal" href="#plic-divergence"><span class="std std-ref">Non-zero divergence</span></a>). Discretized with cell averages, <span class="math notranslate nohighlight">\(F\)</span> should keep three
+properties that ordinary advection schemes lose: it should stay in <span class="math notranslate nohighlight">\([0,1]\)</span>, the liquid volume
+should be conserved to round-off, and the interface should stay sharp, one cell thick, whatever the
+distance it travels. Geometric VOF keeps all three by computing each flux as the exact volume of
+liquid that crosses the face in a time step, from a reconstruction of the interface in every cell
+it cuts.</p>
 <p>Like Godunov, MOL and BDS, the library provides spatial operators and leaves the update of
-<span class="math notranslate nohighlight">\(F\)</span>, its ghost cells and the synchronization of the levels to the solver. It requires
-Cartesian coordinates and does not support embedded boundaries; <code class="docutils literal notranslate"><span class="pre">PLIC::CheckMesh</span></code> aborts on
-either. The reconstruction is selected by name, as <code class="docutils literal notranslate"><span class="pre">advection_type</span></code> is in
-<code class="docutils literal notranslate"><span class="pre">HydroUtils::ComputeFluxesOnBoxFromState</span></code>, which also advects <span class="math notranslate nohighlight">\(F\)</span> with
-<code class="docutils literal notranslate"><span class="pre">advection_type</span> <span class="pre">=</span> <span class="pre">&quot;PLIC&quot;</span></code>.</p>
-<section id="what-the-solver-provides">
-<h2>What the solver provides<a class="headerlink" href="#what-the-solver-provides" title="Link to this heading"></a></h2>
-<p><span class="math notranslate nohighlight">\(F\)</span> needs <code class="docutils literal notranslate"><span class="pre">PLIC::nGrowF(reconstruction)</span></code> filled ghost cells. They should</p>
+<span class="math notranslate nohighlight">\(F\)</span>, its ghost cells and the synchronization of the levels to the solver. In each time step
+it</p>
+<ol class="arabic simple">
+<li><p>extends the interface through the walls into the ghost cells of <span class="math notranslate nohighlight">\(F\)</span>
+(<a class="reference internal" href="#plic-walls"><span class="std std-ref">Wall ghost cells (API ref. PLIC::FillWallGhosts)</span></a>);</p></li>
+<li><p>reconstructs the interface in each mixed cell as a plane, from the volume fractions around it
+(<a class="reference internal" href="#plic-reconstruction"><span class="std std-ref">Reconstruction (API ref. PLIC::FitPlanes)</span></a>);</p></li>
+<li><p>computes the liquid crossing each face as the liquid inside the face’s flux volume, the region
+swept through it over the step, with the unsplit scheme of <span class="bibtex-citation" id="id1">[<a class="reference internal" href="references.html#id33" title="M. Owkes and O. Desjardins. A computational framework for conservative, three-dimensional, unsplit, geometric transport with application to the volume-of-fluid (VOF) method. Journal of Computational Physics, 270:587–612, 2014. doi:10.1016/j.jcp.2014.04.022.">Owkes and Desjardins, 2014</a>]</span>
+(<a class="reference internal" href="#plic-advection"><span class="std std-ref">Advection (API ref. PLIC::ComputeEdgeStateAndFluxes)</span></a>);</p></li>
+<li><p>optionally gives the mass and momentum fluxes of the same flux volumes, for momentum in
+conservative form at a large density ratio <span class="bibtex-citation" id="id2">[<a class="reference internal" href="references.html#id38" title="M. Rudman. A volume-tracking method for incompressible multifluid flows with large density variations. International Journal for Numerical Methods in Fluids, 28(2):357–378, 1998. doi:10.1002/(SICI)1097-0363(19980815)28:2&lt;357::AID-FLD750&gt;3.0.CO;2-D.">Rudman, 1998</a>]</span> (<a class="reference internal" href="#plic-momentum"><span class="std std-ref">Mass and momentum (API ref. PLIC::ComputeMassMomentumFluxes)</span></a>), and a face
+density for the projection that balances gravity at the interface <span class="bibtex-citation" id="id3">[<a class="reference internal" href="references.html#id37" title="M. M. Francois, S. J. Cummins, E. D. Dendy, D. B. Kothe, J. M. Sicilian, and M. W. Williams. A balanced-force algorithm for continuous and sharp interfacial surface tension models within a volume tracking framework. Journal of Computational Physics, 213(1):141–173, 2006. doi:10.1016/j.jcp.2005.08.004.">Francois <em>et al.</em>, 2006</a>]</span>
+(<a class="reference internal" href="#plic-projection"><span class="std std-ref">Face density (API ref. PLIC::SharpFaceDensity)</span></a>).</p></li>
+</ol>
+<p>These algorithms are in the PLIC namespace. For API documentation, see
+<a class="reference external" href="https://amrex-fluids.github.io/amrex-hydro/Doxygen/html/namespacePLIC.html">Doxygen: PLIC Namespace</a>.</p>
+<p>PLIC requires Cartesian coordinates and does not support embedded boundaries; <code class="docutils literal notranslate"><span class="pre">PLIC::CheckMesh</span></code>
+aborts on either. A solver that advects its scalars with <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code> can advect <span class="math notranslate nohighlight">\(F\)</span> with
+<code class="docutils literal notranslate"><span class="pre">advection_type</span> <span class="pre">=</span> <span class="pre">&quot;PLIC&quot;</span></code> (<a class="reference internal" href="#plic-hydroutils"><span class="std std-ref">Through HydroUtils</span></a>). See <a class="reference internal" href="#plic-limitations"><span class="std std-ref">Limitations</span></a> for what the
+library does not do.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>With GNUmake, add the <code class="docutils literal notranslate"><span class="pre">PLIC</span></code> directory to the build, which defines <code class="docutils literal notranslate"><span class="pre">HYDRO_USE_PLIC</span></code>; without
+it <code class="docutils literal notranslate"><span class="pre">&quot;PLIC&quot;</span></code> aborts in <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code>. The name of the build directory does not depend on it, so
+after adding <code class="docutils literal notranslate"><span class="pre">PLIC</span></code> to an existing build, run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">clean</span></code> to rebuild <code class="docutils literal notranslate"><span class="pre">Utils</span></code>. With CMake,
+<code class="docutils literal notranslate"><span class="pre">PLIC</span></code> is always built.</p>
+</div>
+<section id="notation">
+<h2>Notation<a class="headerlink" href="#notation" title="Link to this heading"></a></h2>
+<p>The operators work in cell units: cell <span class="math notranslate nohighlight">\((i,j,k)\)</span> is the unit cube
+<span class="math notranslate nohighlight">\([i,i+1]\times[j,j+1]\times[k,k+1]\)</span>, and a face velocity <span class="math notranslate nohighlight">\(u\)</span> becomes its Courant number
+<span class="math notranslate nohighlight">\(c = u \, \Delta t / \Delta x_d\)</span> for a face normal to direction <span class="math notranslate nohighlight">\(d\)</span>. In 2D the mesh is
+one cell thick in <span class="math notranslate nohighlight">\(z\)</span>, so that one set of kernels serves both dimensions.</p>
+<p>The interface in a cell is the plane</p>
+<div class="math notranslate nohighlight" id="equation-plic-plane">
+<span class="eqno">(19)<a class="headerlink" href="#equation-plic-plane" title="Link to this equation"></a></span>\[\mathbf{m} \cdot \mathbf{x} = \alpha, \qquad \sum_d |m_d| = 1,\]</div>
+<p>in the unit-cube coordinates <span class="math notranslate nohighlight">\(\mathbf{x}\)</span> of the cell, with the liquid on the side
+<span class="math notranslate nohighlight">\(\mathbf{m} \cdot \mathbf{x} \le \alpha\)</span>: the normal <span class="math notranslate nohighlight">\(\mathbf{m}\)</span> points out of the
+liquid. A cell is <em>mixed</em> if <span class="math notranslate nohighlight">\(\epsilon_p &lt; F &lt; 1 - \epsilon_p\)</span>, and <em>pure</em> otherwise. The
+tolerance <span class="math notranslate nohighlight">\(\epsilon_p\)</span> is <span class="math notranslate nohighlight">\(10^{-8}\)</span> in double precision and <span class="math notranslate nohighlight">\(10^{-4}\)</span> in single
+precision, well above the noise that advection leaves in <span class="math notranslate nohighlight">\(F\)</span>.</p>
+<p>The reconstruction, which selects how <span class="math notranslate nohighlight">\(\mathbf{m}\)</span> is computed, is passed by name, as
+<code class="docutils literal notranslate"><span class="pre">advection_type</span></code> is in <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;youngs&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;myc&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;myc_height&quot;</span></code>.</p>
+</section>
+<section id="reconstruction-api-ref-plic-fitplanes">
+<span id="plic-reconstruction"></span><h2>Reconstruction (API ref. <a class="reference external" href="https://amrex-fluids.github.io/amrex-hydro/Doxygen/html/namespacePLIC.html">PLIC::FitPlanes</a>)<a class="headerlink" href="#reconstruction-api-ref-plic-fitplanes" title="Link to this heading"></a></h2>
+<p>In each mixed cell, a normal <span class="math notranslate nohighlight">\(\mathbf{m}\)</span> is estimated from the volume fractions around the
+cell, and the constant <span class="math notranslate nohighlight">\(\alpha\)</span> is then fixed so that the plane holds the volume fraction of
+the cell. <code class="docutils literal notranslate"><span class="pre">PLIC::FitPlanes</span></code> stores the plane of each mixed cell as four components
+<span class="math notranslate nohighlight">\((m_x, m_y, m_z, \alpha)\)</span>, and zeros in pure cells. The flux and density operators fit their
+own planes, so a solver needs <code class="docutils literal notranslate"><span class="pre">FitPlanes</span></code> only to inspect or reuse them.</p>
+<section id="volume-and-plane-constant">
+<h3>Volume and plane constant<a class="headerlink" href="#volume-and-plane-constant" title="Link to this heading"></a></h3>
+<p>Reflecting the cell so that every component of <span class="math notranslate nohighlight">\(\mathbf{m}\)</span> is non-negative, and sorting them
+as <span class="math notranslate nohighlight">\(m_1 \le m_2 \le m_3\)</span>, the liquid volume under the plane is the piecewise cubic of
+<span class="bibtex-citation" id="id4">[<a class="reference internal" href="references.html#id32" title="R. Scardovelli and S. Zaleski. Analytical relations connecting linear interfaces and volume fractions in rectangular grids. Journal of Computational Physics, 164(1):228–237, 2000. doi:10.1006/jcph.2000.6567.">Scardovelli and Zaleski, 2000</a>]</span>,</p>
+<div class="math notranslate nohighlight" id="equation-plic-volume">
+<span class="eqno">(20)<a class="headerlink" href="#equation-plic-volume" title="Link to this equation"></a></span>\[\begin{split}\begin{aligned}
+V(\alpha) = \frac{1}{6 m_1 m_2 m_3} \Big[ \, \alpha^3
+  &amp;- \sum_{d=1}^{3} H(\alpha - m_d)\,(\alpha - m_d)^3 \\
+  &amp;+ \sum_{d=1}^{3} H(\alpha - m_{\max} + m_d)\,(\alpha - m_{\max} + m_d)^3 \, \Big],
+\end{aligned}\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(H\)</span> the Heaviside function and <span class="math notranslate nohighlight">\(m_{\max} = m_1 + m_2 + m_3 = 1\)</span>, for
+<span class="math notranslate nohighlight">\(0 \le \alpha \le 1/2\)</span>; the symmetry <span class="math notranslate nohighlight">\(V(1 - \alpha) = 1 - V(\alpha)\)</span> gives the other
+half. The library evaluates <span class="math notranslate nohighlight">\(V\)</span> and its inverse <span class="math notranslate nohighlight">\(\alpha(F)\)</span> in the closed forms of
+<span class="bibtex-citation" id="id5">[<a class="reference internal" href="references.html#id32" title="R. Scardovelli and S. Zaleski. Analytical relations connecting linear interfaces and volume fractions in rectangular grids. Journal of Computational Physics, 164(1):228–237, 2000. doi:10.1006/jcph.2000.6567.">Scardovelli and Zaleski, 2000</a>]</span>, arranged as in <span class="bibtex-citation" id="id6">[<a class="reference internal" href="references.html#id36" title="A. Kawano. A simple volume-of-fluid reconstruction method for three-dimensional two-phase flows. Computers &amp; Fluids, 134–135:130–145, 2016. doi:10.1016/j.compfluid.2016.05.014.">Kawano, 2016</a>]</span> so that they stay accurate when
+one or two components of <span class="math notranslate nohighlight">\(\mathbf{m}\)</span> vanish (a 2D or grid-aligned interface) or are tiny:
+each range of <span class="math notranslate nohighlight">\(F\)</span> between the breakpoints of <a class="reference internal" href="#equation-plic-volume">(20)</a> has its own expression, a
+cube root, a square root or the trigonometric root of a cubic. Undoing the reflection, the plane constant in the cell
+frame is</p>
+<div class="math notranslate nohighlight">
+\[\alpha = \alpha(F) + \sum_d \min(0, m_d).\]</div>
+<p>The same relations give the liquid in any sub-box of a cell, which the wall ghost cells and the
+face density use.</p>
+</section>
+<section id="normals">
+<h3>Normals<a class="headerlink" href="#normals" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Reads</p></th>
+<th class="head"><p>Normal</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">youngs</span></code></p></td>
+<td><p>1 cell</p></td>
+<td><p>Youngs’ finite-difference gradient <span class="bibtex-citation" id="id7">[<a class="reference internal" href="references.html#id35" title="D. L. Youngs. Time-dependent multi-material flow with large fluid distortion. In K. W. Morton and M. J. Baines, editors, Numerical Methods for Fluid Dynamics, pages 273–285. Academic Press, 1982.">Youngs, 1982</a>]</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">myc</span></code></p></td>
+<td><p>1 cell</p></td>
+<td><p>Mixed Youngs-Centered <span class="bibtex-citation" id="id8">[<a class="reference internal" href="references.html#id34" title="E. Aulisa, S. Manservisi, R. Scardovelli, and S. Zaleski. Interface reconstruction with least-squares fit and split advection in three-dimensional Cartesian geometry. Journal of Computational Physics, 225(2):2301–2319, 2007. doi:10.1016/j.jcp.2007.03.015.">Aulisa <em>et al.</em>, 2007</a>]</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">myc_height</span></code></p></td>
+<td><p>4 cells</p></td>
+<td><p>Height functions along the dominant direction of the MYC normal, and the
+MYC normal where the heights are not defined. Exact for a planar interface;
+the most accurate of the three.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Youngs.</strong> <span class="math notranslate nohighlight">\(\mathbf{m} = -\nabla F\)</span>, from weighted differences over the
+<span class="math notranslate nohighlight">\(3 \times 3 (\times 3)\)</span> block of the cell. In 2D,</p>
+<div class="math notranslate nohighlight">
+\[m_x = (F_{i-1,j-1} + 2 F_{i-1,j} + F_{i-1,j+1}) - (F_{i+1,j-1} + 2 F_{i+1,j} + F_{i+1,j+1}),\]</div>
+<p>and likewise <span class="math notranslate nohighlight">\(m_y\)</span>; in 3D the weights are 1, 2 and 4 for the corner, edge and face neighbours
+of each side. It is robust but not exact, even for a plane.</p>
+<p><strong>Mixed Youngs-Centered (MYC).</strong> Each direction <span class="math notranslate nohighlight">\(d\)</span> gives a centered candidate: the interface
+as a height along <span class="math notranslate nohighlight">\(d\)</span>, <span class="math notranslate nohighlight">\(m_d = \pm 1\)</span> toward the side with less liquid, and each
+tangential component <span class="math notranslate nohighlight">\(m_t\)</span> half the difference of the sums of <span class="math notranslate nohighlight">\(F\)</span> over the 3-cell lines
+along <span class="math notranslate nohighlight">\(d\)</span> on either side of the cell. After <span class="math notranslate nohighlight">\(L^1\)</span> normalization the candidate whose
+height component is largest is kept, as the one whose direction is closest to the normal, unless the
+largest component of the Youngs normal is smaller, an interface far from any grid plane, which
+Youngs fits better. Candidates that tie, to round-off, are averaged, so that no direction is
+preferred and the symmetries of the interface are kept. MYC is exact for a plane at small slopes
+relative to its height direction.</p>
+<p><strong>Height functions</strong> (<code class="docutils literal notranslate"><span class="pre">myc_height</span></code>). For the direction <span class="math notranslate nohighlight">\(d\)</span> of the largest component of the
+MYC normal, the heights of the interface are the sums of <span class="math notranslate nohighlight">\(F\)</span> over 7-cell columns along
+<span class="math notranslate nohighlight">\(d\)</span>, through the cell and its tangential neighbours, centered on the row
+<span class="math notranslate nohighlight">\(r \in \{-1, 0, 1\}\)</span> where the column through the cell crosses the interface. Their
+centered differences give the normal,</p>
+<div class="math notranslate nohighlight" id="equation-plic-height">
+<span class="eqno">(21)<a class="headerlink" href="#equation-plic-height" title="Link to this equation"></a></span>\[H_{\mathbf{i}} = \sum_{s=-3}^{3} F_{\mathbf{i} + (r + s)\,\mathbf{e}_d}, \qquad
+m_t = \frac{1}{2}\left(H_{\mathbf{i} - \mathbf{e}_t} - H_{\mathbf{i} + \mathbf{e}_t}\right),
+\qquad m_d = \sigma,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\sigma = +1\)</span> if the liquid lies on the low side of the columns and <span class="math notranslate nohighlight">\(-1\)</span> otherwise.
+This is exact for a planar interface whose slopes relative to <span class="math notranslate nohighlight">\(d\)</span> are at most 1, which holds
+for the dominant direction. A column is a height only if it runs from pure liquid to pure gas, with
+<span class="math notranslate nohighlight">\(F\)</span> monotone in between, in the orientation of the center column; where one is not (a thin or
+strongly curved structure), the MYC normal is kept. Where the MYC components tie, the normals of
+the tied directions are averaged, and the MYC normal is kept unless the heights hold along each.
+Columns that reach 4 cells from the cell make the stencil wider than the other schemes’.</p>
+<p><strong>Thin structures.</strong> On a structure one cell thick (a film, a gap, a filament or a drop), where the
+neighbours of a mixed cell on both sides along some line are pure in the same phase, the gradient
+of <span class="math notranslate nohighlight">\(F\)</span> is null or noise. There every reconstruction takes the eigenvector of the largest
+eigenvalue, in magnitude, of the Hessian of <span class="math notranslate nohighlight">\(F\)</span> from central differences, which lies across
+the structure; a cell counts as such where its depth below its pure neighbours along a line exceeds
+8 times the change of <span class="math notranslate nohighlight">\(F\)</span> across it along any line, which keeps the gradient at the tips of
+drops down to a radius of 0.6 cells. Eigenvectors are oriented by a fixed reference direction, so
+that the cells along a structure agree.</p>
+</section>
+<section id="ghost-cells">
+<h3>Ghost cells<a class="headerlink" href="#ghost-cells" title="Link to this heading"></a></h3>
+<p>An operator reads one more cell than its normal, for the planes of the first ghost layer, so
+<span class="math notranslate nohighlight">\(F\)</span> needs <code class="docutils literal notranslate"><span class="pre">PLIC::nGrowF(reconstruction)</span></code> filled ghost cells: 2 for <code class="docutils literal notranslate"><span class="pre">youngs</span></code> and <code class="docutils literal notranslate"><span class="pre">myc</span></code>,
+5 for <code class="docutils literal notranslate"><span class="pre">myc_height</span></code>. They should</p>
 <ul class="simple">
 <li><p>use <code class="docutils literal notranslate"><span class="pre">amrex::cell_cons_interp</span></code> at coarse/fine boundaries, which keeps <span class="math notranslate nohighlight">\(F\)</span> in <span class="math notranslate nohighlight">\([0,1]\)</span>;</p></li>
 <li><p>be filled with the <code class="docutils literal notranslate"><span class="pre">BCRec</span></code> of <span class="math notranslate nohighlight">\(F\)</span>, as for any other scalar, and then passed with that
 <code class="docutils literal notranslate"><span class="pre">BCRec</span></code> to <code class="docutils literal notranslate"><span class="pre">PLIC::FillWallGhosts</span></code>.</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">PLIC::FillWallGhosts</span></code> reads the boundary condition of each domain face:</p>
+</section>
+</section>
+<section id="wall-ghost-cells-api-ref-plic-fillwallghosts">
+<span id="plic-walls"></span><h2>Wall ghost cells (API ref. <a class="reference external" href="https://amrex-fluids.github.io/amrex-hydro/Doxygen/html/namespacePLIC.html">PLIC::FillWallGhosts</a>)<a class="headerlink" href="#wall-ghost-cells-api-ref-plic-fillwallghosts" title="Link to this heading"></a></h2>
+<p>Extrapolated ghost cells beyond a wall make the interface meet the wall at 90 degrees, and the
+inconsistent normals near the wall unbalance gravity at a tilted interface. <code class="docutils literal notranslate"><span class="pre">PLIC::FillWallGhosts</span></code>
+overwrites them by extending the planes of the interior interface through the wall instead, which
+gives a free contact line: the interface meets the wall at whatever angle it has. At an outflow it
+continues the interface smoothly. It reads the boundary condition of each domain face:</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">BCType</span></code></p></th>
@@ -186,95 +354,203 @@ either. The reconstruction is selected by name, as <code class="docutils literal
 </tr>
 </tbody>
 </table>
-<p>At a wall the extension gives a free contact line: the interface meets the wall at whatever angle it
-has, while extrapolated values would impose 90 degrees. At an outflow it continues the interface
-smoothly. The planes are extended beyond the wall cells within <code class="docutils literal notranslate"><span class="pre">PLIC::wall_nsearch</span></code> cells, along
-the face, of the interface, and beyond the others a ghost cell takes the value of its wall cell (at
-an edge or a corner, the mean of the ghost cells next to it across each face it lies beyond): at
-a shallow angle the extended plane would cross the ghost layers further from the contact line, where
-no reconstruction stencil of an interface cell reaches. A ghost value depends on cells further along
-the wall than one box holds, so <code class="docutils literal notranslate"><span class="pre">FillWallGhosts</span></code> works on a whole level, and its result does not
-depend on the box layout. Nor does it depend on the order of the faces. The ghost cells are filled in
-phases, by the number of faces they lie beyond: a ghost cell beyond several (at an edge or a corner)
-is filled from the ghost cells beyond all but one of them, each face extending its planes across
-itself only, and takes the mean over the faces that extend a plane to it. For a planar interface
-that is the plane, and for an interface uniform along a face (a 2D flow extruded through a 3D
-domain), the value of the ghost cell next to it, so that the interface stays uniform at the edges.</p>
+<p><strong>The plane of a wall cell.</strong> For each wall cell <span class="math notranslate nohighlight">\(w\)</span>, the cells within
+<code class="docutils literal notranslate"><span class="pre">PLIC::wall_nsearch</span></code> <span class="math notranslate nohighlight">\(= 9\)</span> cells of it along the wall are searched, nearest first by their
+distance in cells, for an interface plane, in three tiers:</p>
+<ol class="arabic simple">
+<li><p>the planes of the selected reconstruction in mixed cells from 1 to its stencil width inside the
+wall layer, whose stencil reads no ghost cells;</p></li>
+<li><p>failing those (an interface below about 26.6 degrees from the wall, or near another wall, for
+<code class="docutils literal notranslate"><span class="pre">myc_height</span></code>), the MYC planes of mixed cells below the wall layer, which are exact there;</p></li>
+<li><p>failing those (an interface that runs inside the wall layer near the contact line, below about
+<span class="math notranslate nohighlight">\(\arctan(1/9)\)</span>), a one-sided height function in the wall layer: with the layer inside it
+pure, the volume fraction of a wall cell is the height of the interface at its center, measured
+from the wall, and centered differences of those heights along the wall give the slopes.</p></li>
+</ol>
+<p>All the equally near cells of the first tier that gives one contribute their plane, moved into the
+coordinates of <span class="math notranslate nohighlight">\(w\)</span> and summed, so that no direction along the wall is preferred.</p>
+<p><strong>The ghost value.</strong> A ghost cell <span class="math notranslate nohighlight">\(g\)</span> beyond <span class="math notranslate nohighlight">\(w\)</span> takes the change of the plane’s volume
+from <span class="math notranslate nohighlight">\(w\)</span>,</p>
+<div class="math notranslate nohighlight" id="equation-plic-wall-ghost">
+<span class="eqno">(22)<a class="headerlink" href="#equation-plic-wall-ghost" title="Link to this equation"></a></span>\[F_g = \min\big(1, \max\big(0,\; F_w + V_g - V_w\big)\big),\]</div>
+<p>with <span class="math notranslate nohighlight">\(V_g\)</span> and <span class="math notranslate nohighlight">\(V_w\)</span> the liquid of the plane in <span class="math notranslate nohighlight">\(g\)</span> and <span class="math notranslate nohighlight">\(w\)</span>. That is the
+volume of the plane in <span class="math notranslate nohighlight">\(g\)</span> for a planar interface, and the value of the wall cell where the
+plane does not vary across the wall, so that a flow uniform normal to the wall stays uniform. A wall
+cell with no plane within the search gives its ghost cells its own value: at a shallow angle the
+extended plane would cross the ghost layers further from the contact line, where no reconstruction
+stencil of an interface cell reaches.</p>
+<p><strong>Edges and corners.</strong> The ghost cells are filled in phases by the number of walls they lie beyond:
+faces, then edges, then corners. In each phase a wall extends its planes across itself only, from its
+wall cells filled in the phase before, and a ghost cell beyond several walls takes the mean over
+those that extend a plane to it. For a planar interface that is the plane, and for an interface
+uniform along a wall (a 2D flow extruded through a 3D domain) the value of the ghost cell next to it,
+so that the interface stays uniform at the edges.</p>
+<p>A ghost value depends on cells further along the wall than one box holds, so <code class="docutils literal notranslate"><span class="pre">FillWallGhosts</span></code>
+works on a whole level, on a copy of the boxes that touch a wall extended through it. Its result
+depends neither on the box layout nor on the order of the faces.</p>
 </section>
-<section id="projection">
-<h2>Projection<a class="headerlink" href="#projection" title="Link to this heading"></a></h2>
-<p>The solver owns the projection, for which <code class="docutils literal notranslate"><span class="pre">PLIC::SharpFaceDensity</span></code> gives a face density that
-balances gravity for a planar interface (Francois et al., JCP 213, 2006): with
-<span class="math notranslate nohighlight">\(\rho_f = \rho_g + (\rho_l - \rho_g)\, \phi_f\)</span>, where <span class="math notranslate nohighlight">\(\phi_f\)</span> is the liquid fraction
-of the segment joining the cell centers on either side of the face, <span class="math notranslate nohighlight">\(\rho_f \mathbf{g}\)</span> is a
-discrete gradient. Its inverse is the face coefficient of <code class="docutils literal notranslate"><span class="pre">Hydro::MacProjector</span></code>.</p>
-<p>Each phase density is a value or a cell-centered field (<code class="docutils literal notranslate"><span class="pre">PLIC::PhaseDensity</span></code>), for a low Mach solver
-whose gas density follows its temperature and composition. A field is the density of that phase, not
-the mixture density: the solver defines it in every cell, extended across the interface, with one
-filled ghost layer, and a face takes the arithmetic mean of the two cells beside it. A phase density
-that varies along gravity is then balanced exactly away from the interface, and to
-<span class="math notranslate nohighlight">\(|\nabla\rho|\, h / 8\)</span> on the faces the interface cuts. On several AMR
-levels it is called on each level; the projection averages the coefficients of a fine level down
-onto the coarse faces it covers.</p>
-</section>
-<section id="advection">
-<h2>Advection<a class="headerlink" href="#advection" title="Link to this heading"></a></h2>
+<section id="advection-api-ref-plic-computeedgestateandfluxes">
+<span id="plic-advection"></span><h2>Advection (API ref. <a class="reference external" href="https://amrex-fluids.github.io/amrex-hydro/Doxygen/html/namespacePLIC.html">PLIC::ComputeEdgeStateAndFluxes</a>)<a class="headerlink" href="#advection-api-ref-plic-computeedgestateandfluxes" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code> gives the fluxes and edge states of <span class="math notranslate nohighlight">\(F\)</span> on the faces of a
-box, with the unsplit geometric fluxes of Owkes &amp; Desjardins (JCP 270, 2014). It is called in the
-solver’s own <code class="docutils literal notranslate"><span class="pre">MFIter</span></code> loop, as <code class="docutils literal notranslate"><span class="pre">Godunov::ComputeEdgeState</span></code> is, and its fluxes follow the same
-convention as those of <code class="docutils literal notranslate"><span class="pre">HydroUtils::ComputeFluxesOnBoxFromState</span></code>: a flux is the edge state times
-the face velocity, times the face area if <code class="docutils literal notranslate"><span class="pre">fluxes_are_area_weighted</span></code>, and the solver updates</p>
-<div class="math notranslate nohighlight">
-\[F^{n+1} = F^n - \Delta t \, \nabla \cdot \mathbf{flux}.\]</div>
-<p>The flux through a face is the liquid inside its flux volume, the region bounded by the face and its
-corners traced back along the flow over <span class="math notranslate nohighlight">\(\Delta t\)</span>, divided by <span class="math notranslate nohighlight">\(\Delta t\)</span>. The update
-then conserves the liquid volume to round-off and, as the flux volumes tile, keeps <span class="math notranslate nohighlight">\(F\)</span> in
-<span class="math notranslate nohighlight">\([0,1]\)</span> up to round-off, without clipping. The exception is a face whose traced face has almost
-no extent normal to it: its flux volume is held near the face and falls short of the Courant number,
-and its liquid is the Courant number times the liquid fraction of what remains. A cell full of one
-phase stays full there, but next to the interface <span class="math notranslate nohighlight">\(F\)</span> can leave <span class="math notranslate nohighlight">\([0,1]\)</span> by more than
-round-off. The edge state is the liquid fraction of the flux volume, held to <span class="math notranslate nohighlight">\([0,1]\)</span>:
-where shear folds the flux volume onto itself, so that its net volume nearly cancels, the flux can
-differ from the edge state times the face velocity, and it is the flux that conserves <span class="math notranslate nohighlight">\(F\)</span>.</p>
-<p>Each flux depends only on data around its face, so the boxes sharing a face, and periodic images,
-get the same flux to the bit. With one time step on all levels, a solver</p>
+box, with the unsplit geometric fluxes of <span class="bibtex-citation" id="id9">[<a class="reference internal" href="references.html#id33" title="M. Owkes and O. Desjardins. A computational framework for conservative, three-dimensional, unsplit, geometric transport with application to the volume-of-fluid (VOF) method. Journal of Computational Physics, 270:587–612, 2014. doi:10.1016/j.jcp.2014.04.022.">Owkes and Desjardins, 2014</a>]</span>. It is called in the solver’s
+own <code class="docutils literal notranslate"><span class="pre">MFIter</span></code> loop, as <code class="docutils literal notranslate"><span class="pre">Godunov::ComputeEdgeState</span></code> is, and its fluxes follow the same convention
+as those of <code class="docutils literal notranslate"><span class="pre">HydroUtils::ComputeFluxesOnBoxFromState</span></code>: a flux is the edge state times the face
+velocity, times the face area if <code class="docutils literal notranslate"><span class="pre">fluxes_are_area_weighted</span></code>, and the solver updates</p>
+<div class="math notranslate nohighlight" id="equation-plic-update">
+<span class="eqno">(23)<a class="headerlink" href="#equation-plic-update" title="Link to this equation"></a></span>\[F^{n+1} = F^n - \Delta t \, \nabla \cdot \mathbf{flux}.\]</div>
+<p>Every face of the box is written, so in a tiled <code class="docutils literal notranslate"><span class="pre">MFIter</span></code> loop two tiles write the faces between
+them (the same values): with OpenMP, give each tile its own face arrays, or loop without tiling.</p>
+<section id="flux-volumes">
+<h3>Flux volumes<a class="headerlink" href="#flux-volumes" title="Link to this heading"></a></h3>
+<p>The liquid crossing a face over the step is the liquid inside its <em>flux volume</em>, the region swept
+through the face: bounded by the face, by its corners traced back along the flow over
+<span class="math notranslate nohighlight">\(\Delta t\)</span>, and by the surfaces joining the two. It is built in four steps.</p>
+<p><strong>Tracing the mesh nodes.</strong> Each mesh node <span class="math notranslate nohighlight">\(\mathbf{x}_n\)</span> near the interface is traced back
+over the step by the midpoint rule, in cell units,</p>
+<div class="math notranslate nohighlight" id="equation-plic-trace">
+<span class="eqno">(24)<a class="headerlink" href="#equation-plic-trace" title="Link to this equation"></a></span>\[\mathbf{x}_n' = \mathbf{x}_n - \mathbf{c}\big(\mathbf{x}_n - \tfrac{1}{2}\mathbf{c}(\mathbf{x}_n)\big),\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{c}(\mathbf{x})\)</span> is the velocity in Courant numbers, each component the
+multilinear interpolation of the face velocities normal to it. A node reads the faces up to one
+beyond it in each direction, and none beyond a domain face that is not periodic, whose faces on the
+boundary stand in for them. The arithmetic is relative to the node, so every box that holds it, and
+its periodic images, get the same position to the bit.</p>
+<p><strong>The flux volume as tetrahedra.</strong> For the face with corners <span class="math notranslate nohighlight">\(a, b, c, e\)</span>, counterclockwise
+about the face normal, and traced corners <span class="math notranslate nohighlight">\(a', b', c', e'\)</span>, the boundary of the flux volume
+is triangulated: the face, the traced face, and the four side surfaces between them. Its signed
+volume is the sum of the 8 tetrahedra joining corner <span class="math notranslate nohighlight">\(a\)</span> to the outward triangles that do not
+touch it. The diagonal of each side surface joins the traced lower node of its mesh edge to the
+upper node, which depends only on the mesh edge, so that neighbouring faces share the side surface
+exactly and the flux volumes tile without gaps or overlaps. This replaces the tabulated partition of
+<span class="bibtex-citation" id="id10">[<a class="reference internal" href="references.html#id33" title="M. Owkes and O. Desjardins. A computational framework for conservative, three-dimensional, unsplit, geometric transport with application to the volume-of-fluid (VOF) method. Journal of Computational Physics, 270:587–612, 2014. doi:10.1016/j.jcp.2014.04.022.">Owkes and Desjardins, 2014</a>]</span>; any closed oriented triangulation gives the right signed volume,
+including flux volumes that cross themselves.</p>
+<p><strong>Matching the face velocity.</strong> The traced corners alone give a volume close to, but not equal to,
+the Courant number <span class="math notranslate nohighlight">\(c\)</span> of the face. Two tetrahedra are added from an apex <span class="math notranslate nohighlight">\(o\)</span> over the
+centroid of the traced face to its two triangles; their volume is linear in the normal coordinate
+of <span class="math notranslate nohighlight">\(o\)</span>, which is solved for so that the total signed volume is exactly <span class="math notranslate nohighlight">\(c\)</span>
+<span class="bibtex-citation" id="id11">[<a class="reference internal" href="references.html#id33" title="M. Owkes and O. Desjardins. A computational framework for conservative, three-dimensional, unsplit, geometric transport with application to the volume-of-fluid (VOF) method. Journal of Computational Physics, 270:587–612, 2014. doi:10.1016/j.jcp.2014.04.022.">Owkes and Desjardins, 2014</a>]</span>. The volumes swept through the faces of a cell then add up to
+<span class="math notranslate nohighlight">\(\Delta t\)</span> times the discrete divergence of the face velocities, whatever it is: the method
+adds no divergence of its own, and the update <a class="reference internal" href="#equation-plic-update">(23)</a> keeps a pure cell pure wherever that
+divergence is zero, as it is everywhere after an incompressible MAC projection. The apex is held within one cell of the face. Where the
+traced face has almost no extent normal to the face, as under strong shear, the apex would lie far
+beyond, and the flux volume falls short of <span class="math notranslate nohighlight">\(c\)</span>; its liquid is then taken as <span class="math notranslate nohighlight">\(c\)</span> times
+the liquid fraction of what remains, so that a face in pure liquid still carries <span class="math notranslate nohighlight">\(c\)</span>.</p>
+<p><strong>Cutting.</strong> Each tetrahedron is cut along the mesh planes into pieces that each lie in one cell,
+with an explicit stack for GPUs. The liquid of a piece in a pure cell is all or none of its volume;
+in a mixed cell, the piece is cut by the cell’s plane in closed form: with one vertex on the liquid
+side, the liquid is the volume of the tetrahedron times the product of the fractions of the three
+edges from that vertex up to the plane; with one vertex on the gas side, the rest; with two on each
+side, the prism between them. The signed sum over all pieces is the liquid <span class="math notranslate nohighlight">\(L\)</span> crossing the
+face, as a volume in cell units.</p>
+<p>A Courant number below 1 keeps each flux volume within the cells around its face, which bounds the
+cuts. The cuts are most of the cost, and are skipped where they are not needed: a face neither of
+whose cells lies within one cell of a mixed cell carries <span class="math notranslate nohighlight">\(c\)</span> if its upwind cell is liquid and
+nothing otherwise, as does a flux volume whose bounding box lies in pure cells of one phase.</p>
+</section>
+<section id="fluxes-and-edge-states">
+<h3>Fluxes and edge states<a class="headerlink" href="#fluxes-and-edge-states" title="Link to this heading"></a></h3>
+<p>From the liquid <span class="math notranslate nohighlight">\(L\)</span> and the Courant number <span class="math notranslate nohighlight">\(c\)</span> of a face normal to direction <span class="math notranslate nohighlight">\(d\)</span>,</p>
+<div class="math notranslate nohighlight" id="equation-plic-flux">
+<span class="eqno">(25)<a class="headerlink" href="#equation-plic-flux" title="Link to this equation"></a></span>\[\begin{split}\mathrm{flux} = \frac{\Delta x_d}{\Delta t} \, L \; (\times A_d), \qquad
+F_{\mathrm{edge}} = \begin{cases}
+  \min\big(1, \max(0, L/c)\big), &amp; c \ne 0, \\
+  F_{\mathrm{up}}, &amp; c = 0,
+\end{cases}\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(F_{\mathrm{up}}\)</span> the volume fraction of the upwind cell, held to <span class="math notranslate nohighlight">\([0,1]\)</span>, so that
+<span class="math notranslate nohighlight">\(\mathrm{flux} = F_{\mathrm{edge}} \, u\)</span> wherever <span class="math notranslate nohighlight">\(L/c\)</span> lies in <span class="math notranslate nohighlight">\([0,1]\)</span>. Where
+shear folds a flux volume onto itself, so that its net volume nearly cancels, <span class="math notranslate nohighlight">\(L/c\)</span> can leave
+<span class="math notranslate nohighlight">\([0,1]\)</span>: the edge state is held to it, and it is the flux, not the edge state times
+<span class="math notranslate nohighlight">\(u\)</span>, that conserves <span class="math notranslate nohighlight">\(F\)</span>.</p>
+<p><strong>Properties.</strong> The update <a class="reference internal" href="#equation-plic-update">(23)</a> conserves the liquid volume to round-off and, as the
+flux volumes tile, keeps <span class="math notranslate nohighlight">\(F\)</span> in <span class="math notranslate nohighlight">\([0,1]\)</span> up to round-off, without clipping. The exception
+is a face whose flux volume falls short of its Courant number: a cell full of one phase stays full
+there, but next to the interface <span class="math notranslate nohighlight">\(F\)</span> can leave <span class="math notranslate nohighlight">\([0,1]\)</span> by more than round-off. Each flux
+depends only on data around its face, computed in coordinates relative to the face, so boxes
+sharing a face, and periodic images, get the same flux to the bit.</p>
+<p><strong>Requirements.</strong> The face velocities must be at <span class="math notranslate nohighlight">\(t^{n+1/2}\)</span>, with the discrete divergence
+the solver intends (zero, or that of <a class="reference internal" href="#plic-divergence"><span class="std std-ref">Non-zero divergence</span></a>) and the same on faces shared by boxes
+(as after a MAC projection), with one filled ghost layer, and the
+face Courant number <span class="math notranslate nohighlight">\(|u| \Delta t / \Delta x_d\)</span> below 1 on the faces of the box and its first
+ghost faces. That is checked in every build, box by box. The check waits for the GPU, so that the
+boxes of the loop do not overlap: on GPUs, check the level once with <code class="docutils literal notranslate"><span class="pre">PLIC::CheckCourantNumber</span></code>
+before the loop and pass <code class="docutils literal notranslate"><span class="pre">check_courant</span> <span class="pre">=</span> <span class="pre">false</span></code>. The time step must be positive. No ghost face
+beyond a domain face that is not periodic is read, whatever its boundary condition, so an inflow
+profile in those ghost faces is not seen: the faces on the domain boundary stand in for them.</p>
+</section>
+<section id="non-zero-divergence">
+<span id="plic-divergence"></span><h3>Non-zero divergence<a class="headerlink" href="#non-zero-divergence" title="Link to this heading"></a></h3>
+<p>A low Mach solver projects onto <span class="math notranslate nohighlight">\(\nabla \cdot \U = S\)</span>, from heating, composition or phase
+change, rather than zero. The fluxes need no change. Each flux volume holds exactly the Courant
+number of its face, so the flux volumes of a cell add up to <span class="math notranslate nohighlight">\(\Delta t \, S\)</span>, the discrete
+divergence that the projection imposed, and as they tile, <a class="reference internal" href="#equation-plic-update">(23)</a> gives each cell the
+liquid of the region that the flow carries into it over the step. Then:</p>
+<ul class="simple">
+<li><p>the liquid volume is conserved to round-off, whatever <span class="math notranslate nohighlight">\(S\)</span>;</p></li>
+<li><p>with an incompressible liquid, the usual case, <span class="math notranslate nohighlight">\(S = 0\)</span> in the liquid, where <a class="reference internal" href="#equation-plic-vof">(18)</a>
+has no source: pure liquid cells stay pure, pure gas cells stay empty whatever <span class="math notranslate nohighlight">\(S\)</span>, and gas
+that expands or contracts in a mixed cell moves the interface through the fluxes, with no source
+term in <a class="reference internal" href="#equation-plic-update">(23)</a>;</p></li>
+<li><p>where <span class="math notranslate nohighlight">\(S &gt; 0\)</span> the region carried into a cell is smaller than the cell, and <span class="math notranslate nohighlight">\(F\)</span> stays in
+<span class="math notranslate nohighlight">\([0,1]\)</span> up to round-off, in mixed cells too. Where <span class="math notranslate nohighlight">\(S &lt; 0\)</span> in a cell that holds
+liquid, it is larger, and <span class="math notranslate nohighlight">\(F\)</span> can exceed 1 by more than round-off: the library does not
+clip it;</p></li>
+<li><p>a liquid that dilates itself, at a rate <span class="math notranslate nohighlight">\(S_l\)</span> per unit liquid volume, gains volume that no
+flux carries: the solver adds <span class="math notranslate nohighlight">\(\Delta t \, F \, S_l\)</span> to <a class="reference internal" href="#equation-plic-update">(23)</a>.</p></li>
+</ul>
+<p>The mass and momentum fluxes (<a class="reference internal" href="#plic-momentum"><span class="std std-ref">Mass and momentum (API ref. PLIC::ComputeMassMomentumFluxes)</span></a>) need no change either, as they carry the mass
+of the same flux volumes. With constant phase densities, <span class="math notranslate nohighlight">\(\rho^{n+1}\)</span> then falls short of the
+mixture density of <span class="math notranslate nohighlight">\(F^{n+1}\)</span> by <span class="math notranslate nohighlight">\(\Delta t \, \rho_g S\)</span> where the gas dilates: the change
+of the gas density, which the solver’s equation of state gives, as for phase densities that vary.
+<code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code> does not read <code class="docutils literal notranslate"><span class="pre">divu</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;PLIC&quot;</span></code>, as the fluxes do not need it.</p>
+</section>
+<section id="amr-and-time-stepping">
+<h3>AMR and time stepping<a class="headerlink" href="#amr-and-time-stepping" title="Link to this heading"></a></h3>
+<p>With one time step on all levels, a solver</p>
 <ol class="arabic simple">
 <li><p>computes the fluxes of each box of each level;</p></li>
 <li><p>averages the fine fluxes onto the coarse faces under them (<code class="docutils literal notranslate"><span class="pre">amrex::average_down_faces</span></code>);</p></li>
-<li><p>updates <span class="math notranslate nohighlight">\(F\)</span> on each level, averages it down, and fills its ghost cells.</p></li>
+<li><p>updates <span class="math notranslate nohighlight">\(F\)</span> on each level with <a class="reference internal" href="#equation-plic-update">(23)</a>, averages it down, and fills its ghost
+cells.</p></li>
 </ol>
 <p>A subcycling solver advances each level on its own, and refluxes with the same fluxes: with rates,
 the time factor of the <code class="docutils literal notranslate"><span class="pre">FluxRegister</span></code> is <span class="math notranslate nohighlight">\(\Delta t\)</span>, as for any other scalar.</p>
-<p>The face velocities must be at <span class="math notranslate nohighlight">\(t^{n+1/2}\)</span>, discretely divergence-free and the same on faces
-shared by boxes (as after a MAC projection), with one filled ghost layer, and the face Courant number
-below 1. That is checked in every build, box by box. The check waits for the GPU, so that the boxes
-of the loop do not overlap: on GPUs, check the level once with <code class="docutils literal notranslate"><span class="pre">PLIC::CheckCourantNumber</span></code> before
-the loop and pass <code class="docutils literal notranslate"><span class="pre">check_courant</span> <span class="pre">=</span> <span class="pre">false</span></code>. No ghost face beyond a domain face that is not periodic
-is read, whatever its boundary condition (an inflow profile in those ghost faces is not seen): the
-faces on the domain boundary stand in for them.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Keep the interface on the finest level, by tagging the cells for which <code class="docutils literal notranslate"><span class="pre">PLIC::interface_band</span></code>
 holds: flux volumes do not tile across coarse/fine boundaries, which must stay in pure cells. With
 subcycling, the reflux corrections then fall in pure cells too.</p>
 </div>
+</section>
+<section id="corrective-velocities-api-ref-plic-correctivefluxes">
+<span id="plic-corrective"></span><h3>Corrective velocities (API ref. <a class="reference external" href="https://amrex-fluids.github.io/amrex-hydro/Doxygen/html/namespacePLIC.html">PLIC::CorrectiveFluxes</a>)<a class="headerlink" href="#corrective-velocities-api-ref-plic-correctivefluxes" title="Link to this heading"></a></h3>
+<p>A multilevel synchronization may advect with a corrective face velocity <span class="math notranslate nohighlight">\(u_{\mathrm{flux}}\)</span> that
+differs from the <span class="math notranslate nohighlight">\(u^{\mathrm{MAC}}\)</span> the flux volumes were traced with. <code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveFluxes</span></code>
+rewrites the fluxes on the faces where the two differ, bit for bit, as
+<span class="math notranslate nohighlight">\(\mathrm{flux} = f_e \, u_{\mathrm{flux}} \, (\times A_d)\)</span>, with</p>
+<div class="math notranslate nohighlight" id="equation-plic-corrective">
+<span class="eqno">(26)<a class="headerlink" href="#equation-plic-corrective" title="Link to this equation"></a></span>\[\begin{split}f_e = \begin{cases}
+  F_{\mathrm{edge}}, &amp; u^{\mathrm{MAC}} u_{\mathrm{flux}} &gt; 0, \\
+  F_{\mathrm{up}}, &amp; \text{otherwise},
+\end{cases}\end{split}\]</div>
+<p>where <span class="math notranslate nohighlight">\(F_{\mathrm{up}}\)</span> is the volume fraction of the upwind cell of
+<span class="math notranslate nohighlight">\(u_{\mathrm{flux}}\)</span>, held to <span class="math notranslate nohighlight">\([0,1]\)</span>. The edge states are upwinded by <span class="math notranslate nohighlight">\(u^{\mathrm{MAC}}\)</span>,
+so where <span class="math notranslate nohighlight">\(u_{\mathrm{flux}}\)</span> has the other sign, or <span class="math notranslate nohighlight">\(u^{\mathrm{MAC}}\)</span> is zero, the flux takes
+the upwind cell of <span class="math notranslate nohighlight">\(u_{\mathrm{flux}}\)</span> instead: it never draws
+on the downwind cell, as <span class="math notranslate nohighlight">\(F\)</span> must stay in <span class="math notranslate nohighlight">\([0,1]\)</span>. The edge states are not changed. The
+choice is made face by face, so the boxes sharing a face get the same flux, and a direction whose
+<span class="math notranslate nohighlight">\(u_{\mathrm{flux}}\)</span> is the <span class="math notranslate nohighlight">\(u^{\mathrm{MAC}}\)</span> array itself is skipped.</p>
+</section>
 <section id="through-hydroutils">
-<h3>Through <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code><a class="headerlink" href="#through-hydroutils" title="Link to this heading"></a></h3>
+<span id="plic-hydroutils"></span><h3>Through <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code><a class="headerlink" href="#through-hydroutils" title="Link to this heading"></a></h3>
 <p>A solver that advects its scalars with <code class="docutils literal notranslate"><span class="pre">HydroUtils::ComputeFluxesOnBoxFromState</span></code> can advect
 <span class="math notranslate nohighlight">\(F\)</span> with the same call and <code class="docutils literal notranslate"><span class="pre">advection_type</span> <span class="pre">=</span> <span class="pre">&quot;PLIC&quot;</span></code>, with <code class="docutils literal notranslate"><span class="pre">ncomp</span> <span class="pre">=</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">iconserv</span> <span class="pre">=</span> <span class="pre">1</span></code>
 and <code class="docutils literal notranslate"><span class="pre">is_velocity</span> <span class="pre">=</span> <span class="pre">false</span></code>. It uses the <code class="docutils literal notranslate"><span class="pre">myc_height</span></code> reconstruction:</p>
 <ul class="simple">
 <li><p>on the faces where <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> equals <code class="docutils literal notranslate"><span class="pre">u_mac</span></code> bit for bit (every face, with the overloads without
-<code class="docutils literal notranslate"><span class="pre">u_flux</span></code>),
-it gives the edge states and the geometric fluxes of <code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code>, to the
-bit;</p></li>
-<li><p>on the faces where a corrective <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> differs, even by round-off, the fluxes are PLIC’s edge states times
-<code class="docutils literal notranslate"><span class="pre">u_flux</span></code>. PLIC’s edge states are upwinded by <code class="docutils literal notranslate"><span class="pre">u_mac</span></code>: where <code class="docutils literal notranslate"><span class="pre">u_mac</span></code> is zero or of the other
-sign, the flux takes instead the <span class="math notranslate nohighlight">\(F\)</span> of the upwind cell of <code class="docutils literal notranslate"><span class="pre">u_flux</span></code>, held to [0,1], so that
-it never draws on the downwind cell, unlike the other schemes, as <span class="math notranslate nohighlight">\(F\)</span> must stay in [0,1].
-The face arrays keep PLIC’s edge states. The choice is made face by face, so the boxes sharing a
-face get the same flux. A solver that calls PLIC directly gets the same fluxes from
-<code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveFluxes</span></code>;</p></li>
+<code class="docutils literal notranslate"><span class="pre">u_flux</span></code>), it gives the edge states and the geometric fluxes of
+<code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code>, to the bit;</p></li>
+<li><p>on the faces where a corrective <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> differs, even by round-off, the fluxes are those of
+<code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveFluxes</span></code> (<a class="reference internal" href="#plic-corrective"><span class="std std-ref">Corrective velocities (API ref. PLIC::CorrectiveFluxes)</span></a>), unlike the other schemes, which take the
+edge state times <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> whatever its sign. The face arrays keep PLIC’s edge states;</p></li>
 <li><p>with <code class="docutils literal notranslate"><span class="pre">knownFaceState</span></code>, the face arrays are the edge states (<code class="docutils literal notranslate"><span class="pre">iconserv</span> <span class="pre">=</span> <span class="pre">1</span></code>) or the fluxes
 (<code class="docutils literal notranslate"><span class="pre">iconserv</span> <span class="pre">=</span> <span class="pre">-1</span></code>, copied). Any other <code class="docutils literal notranslate"><span class="pre">iconserv</span></code> aborts. With edge states, the fluxes get the
 same correction as above where <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> differs from <code class="docutils literal notranslate"><span class="pre">u_mac</span></code>, so pass the <code class="docutils literal notranslate"><span class="pre">u_mac</span></code> that
@@ -286,7 +562,7 @@ which carry the boundary conditions in place of the <code class="docutils litera
 forcing <code class="docutils literal notranslate"><span class="pre">fq</span></code>, the <code class="docutils literal notranslate"><span class="pre">godunov_*</span></code> flags, <code class="docutils literal notranslate"><span class="pre">limiter_type</span></code> and <code class="docutils literal notranslate"><span class="pre">allow_inflow_on_outflow</span></code> are not
 read. The reconstruction is always <code class="docutils literal notranslate"><span class="pre">myc_height</span></code>: a solver that advects <span class="math notranslate nohighlight">\(F\)</span> this way must
 pass <code class="docutils literal notranslate"><span class="pre">&quot;myc_height&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">PLIC::FillWallGhosts</span></code> and <code class="docutils literal notranslate"><span class="pre">PLIC::SharpFaceDensity</span></code> too, or the wall
-ghost cells and the face density come from other normals than the fluxes (or <code class="docutils literal notranslate"><span class="pre">F</span></code> has too few
+ghost cells and the face density come from other normals than the fluxes (or <span class="math notranslate nohighlight">\(F\)</span> has too few
 ghost cells). To call PLIC directly with another reconstruction, use
 <code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code>.</p>
 <p>On GPUs, check the Courant number of each level once with <code class="docutils literal notranslate"><span class="pre">PLIC::CheckCourantNumber</span></code> before the
@@ -294,125 +570,242 @@ ghost cells). To call PLIC directly with another reconstruction, use
 neither do they check that <code class="docutils literal notranslate"><span class="pre">iconserv</span></code> is 1, or -1 with <code class="docutils literal notranslate"><span class="pre">knownFaceState</span></code> (other values are then
 treated as 1). A face Courant number above 1 makes the flux volumes read beyond the data, so a GPU
 solver that skips <code class="docutils literal notranslate"><span class="pre">PLIC::CheckCourantNumber</span></code> must bound its time step some other way. CPU builds
-and debug builds check both, box by box.
-<code class="docutils literal notranslate"><span class="pre">HydroUtils::ComputeConvectiveTerm</span></code> accepts <code class="docutils literal notranslate"><span class="pre">&quot;PLIC&quot;</span></code> and adds nothing, as <span class="math notranslate nohighlight">\(F\)</span> is advected
+and debug builds check both, box by box.</p>
+<p><code class="docutils literal notranslate"><span class="pre">HydroUtils::ComputeConvectiveTerm</span></code> accepts <code class="docutils literal notranslate"><span class="pre">&quot;PLIC&quot;</span></code> and adds nothing, as <span class="math notranslate nohighlight">\(F\)</span> is advected
 in conservative form. <code class="docutils literal notranslate"><span class="pre">&quot;PLIC&quot;</span></code> aborts with embedded boundaries, and
-<code class="docutils literal notranslate"><span class="pre">HydroUtils::ExtrapVelToFaces</span></code> does not accept it.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>With GNUmake, add the <code class="docutils literal notranslate"><span class="pre">PLIC</span></code> directory to the build, which defines <code class="docutils literal notranslate"><span class="pre">HYDRO_USE_PLIC</span></code>; without
-it <code class="docutils literal notranslate"><span class="pre">&quot;PLIC&quot;</span></code> aborts. The name of the build directory does not depend on it, so after adding
-<code class="docutils literal notranslate"><span class="pre">PLIC</span></code> to an existing build, run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">clean</span></code> to rebuild <code class="docutils literal notranslate"><span class="pre">Utils</span></code>.</p>
-</div>
+<code class="docutils literal notranslate"><span class="pre">HydroUtils::ExtrapVelToFaces</span></code> does not accept it: the velocity is predicted with another scheme.</p>
 </section>
 </section>
-<section id="momentum">
-<h2>Momentum<a class="headerlink" href="#momentum" title="Link to this heading"></a></h2>
+<section id="face-density-api-ref-plic-sharpfacedensity">
+<span id="plic-projection"></span><h2>Face density (API ref. <a class="reference external" href="https://amrex-fluids.github.io/amrex-hydro/Doxygen/html/namespacePLIC.html">PLIC::SharpFaceDensity</a>)<a class="headerlink" href="#face-density-api-ref-plic-sharpfacedensity" title="Link to this heading"></a></h2>
+<p>The solver owns the projection, whose face coefficient for a variable density is
+<span class="math notranslate nohighlight">\(1/\rho_f\)</span> (see <a class="reference internal" href="Projections.html#mac-proj"><span class="std std-ref">MAC Projection</span></a>). With the mixture density of <span class="math notranslate nohighlight">\(F\)</span> averaged to the faces,
+<span class="math notranslate nohighlight">\(\rho_f \mathbf{g}\)</span> is not a discrete gradient across a tilted interface, and the projection
+cannot balance gravity there: a fluid at rest acquires spurious currents. <code class="docutils literal notranslate"><span class="pre">PLIC::SharpFaceDensity</span></code>
+gives instead</p>
+<div class="math notranslate nohighlight" id="equation-plic-face-density">
+<span class="eqno">(27)<a class="headerlink" href="#equation-plic-face-density" title="Link to this equation"></a></span>\[\rho_f = \rho_g + (\rho_l - \rho_g) \, \phi_f,\]</div>
+<p>where <span class="math notranslate nohighlight">\(\phi_f\)</span> is the liquid fraction of the segment joining the centers of the two cells
+beside the face, from the plane of each cell for its half. Along a half segment
+<span class="math notranslate nohighlight">\(\psi = \mathbf{m}\cdot\mathbf{x} - \alpha\)</span> is linear, negative in the liquid, so its liquid
+fraction follows from the values of <span class="math notranslate nohighlight">\(\psi\)</span> at the cell center and at the face; a pure cell
+gives 0 or 1. For a planar interface <span class="math notranslate nohighlight">\(\phi_f\)</span> is exact, and <span class="math notranslate nohighlight">\(\rho_f \mathbf{g}\)</span> is then
+a discrete gradient: the hydrostatic balance of a balanced-force projection <span class="bibtex-citation" id="id12">[<a class="reference internal" href="references.html#id37" title="M. M. Francois, S. J. Cummins, E. D. Dendy, D. B. Kothe, J. M. Sicilian, and M. W. Williams. A balanced-force algorithm for continuous and sharp interfacial surface tension models within a volume tracking framework. Journal of Computational Physics, 213(1):141–173, 2006. doi:10.1016/j.jcp.2005.08.004.">Francois <em>et al.</em>, 2006</a>]</span>.
+Over several volume fractions, such as <span class="math notranslate nohighlight">\(F^n\)</span> and <span class="math notranslate nohighlight">\(F^{n+1}\)</span> for <span class="math notranslate nohighlight">\(t^{n+1/2}\)</span>,
+<span class="math notranslate nohighlight">\(\phi_f\)</span> is their mean. Each face gets one value, synchronized across boxes and periodic
+images, as the projection operator must be conservative and symmetric. On several AMR levels it is
+called on each level; the projection averages the coefficients of a fine level down onto the
+coarse faces it covers.</p>
+<p>Each phase density is a value or a cell-centered field (<code class="docutils literal notranslate"><span class="pre">PLIC::PhaseDensity</span></code>), for a low Mach
+solver whose gas density follows its temperature and composition. A field is the density of that
+phase, not the mixture density: the solver defines it in every cell, extended across the interface,
+with one filled ghost layer, and a face takes the arithmetic mean of the two cells beside it. A
+phase density that varies along gravity is then balanced exactly away from the interface, and to
+<span class="math notranslate nohighlight">\(|\nabla\rho|\, h / 8\)</span> on the faces the interface cuts, as the phase’s part of the segment has
+its mean density at its own middle rather than at the face.</p>
+</section>
+<section id="mass-and-momentum-api-ref-plic-computemassmomentumfluxes">
+<span id="plic-momentum"></span><h2>Mass and momentum (API ref. <a class="reference external" href="https://amrex-fluids.github.io/amrex-hydro/Doxygen/html/namespacePLIC.html">PLIC::ComputeMassMomentumFluxes</a>)<a class="headerlink" href="#mass-and-momentum-api-ref-plic-computemassmomentumfluxes" title="Link to this heading"></a></h2>
 <p>With a large density ratio, momentum advected in conservative form must move with the mass that
-carries it, or the small errors of a gas cell that receives liquid momentum grow into spurious
-velocities at the interface (Rudman, IJNMF 28, 1998). <code class="docutils literal notranslate"><span class="pre">PLIC::ComputeMassMomentumFluxes</span></code> gives the mass
+carries it. A gas cell next to the interface that receives liquid momentum with a gas mass, or the
+reverse, gets a velocity error of the order of the density ratio, which grows into spurious
+velocities at the interface <span class="bibtex-citation" id="id13">[<a class="reference internal" href="references.html#id38" title="M. Rudman. A volume-tracking method for incompressible multifluid flows with large density variations. International Journal for Numerical Methods in Fluids, 28(2):357–378, 1998. doi:10.1002/(SICI)1097-0363(19980815)28:2&lt;357::AID-FLD750&gt;3.0.CO;2-D.">Rudman, 1998</a>]</span>. <code class="docutils literal notranslate"><span class="pre">PLIC::ComputeMassMomentumFluxes</span></code> gives the mass
 and momentum fluxes of the same flux volumes as <code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code>, called in the
-same <code class="docutils literal notranslate"><span class="pre">MFIter</span></code> loop with the same arguments: each piece of a flux volume near the interface carries
-the density of its phase and the velocity of the cell it lies in, and away from the interface the
-flux carries a face velocity given by the solver, such as the upwind value or the edge state of its
-velocity scheme. With constant phase densities and <span class="math notranslate nohighlight">\(\rho^n\)</span> the mixture density of
-<span class="math notranslate nohighlight">\(F^n\)</span> (<code class="docutils literal notranslate"><span class="pre">PLIC::mixture</span></code>), the solver updates</p>
-<div class="math notranslate nohighlight">
-\[\rho^{n+1} = \rho^n - \Delta t \, \nabla \cdot \mathbf{mflux}, \qquad
-(\rho \mathbf{u})^{n+1} = (\rho \mathbf{u})^n - \Delta t \, \nabla \cdot \mathbf{pflux},\]</div>
-<p>and <span class="math notranslate nohighlight">\(\rho^{n+1}\)</span> is then the mixture density of <span class="math notranslate nohighlight">\(F^{n+1}\)</span> to round-off. Where shear
-folds a flux volume onto itself, so that it falls short of its Courant number, the mass is that of
-its liquid flux and the rest of the Courant number in gas. The momentum is the mass times the mean
-velocity of the pieces, so that a uniform velocity stays uniform whatever their densities. The
-velocity needs one filled ghost layer.
-The fluxes follow the conventions of <code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code>, and are averaged down or
-refluxed in the same way.</p>
-<p>Where a corrective face velocity <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> differs from <code class="docutils literal notranslate"><span class="pre">umac</span></code>, as in a multilevel
-synchronization, <code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveFluxes</span></code> (or <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code> with <code class="docutils literal notranslate"><span class="pre">u_flux</span></code>) rewrites the volume
-fraction fluxes, and the mass and momentum fluxes must follow, or <span class="math notranslate nohighlight">\(\rho^{n+1}\)</span> is no longer the
-mixture density of <span class="math notranslate nohighlight">\(F^{n+1}\)</span> on those faces. <code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveMassMomentumFluxes</span></code> does that,
-with the same <code class="docutils literal notranslate"><span class="pre">umac</span></code> and <code class="docutils literal notranslate"><span class="pre">u_flux</span></code>: the mass flux is
-<span class="math notranslate nohighlight">\((\rho_l f_e + \rho_g (1 - f_e))\, u_{flux}\)</span>, with <span class="math notranslate nohighlight">\(f_e\)</span> the liquid fraction of
-<code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveFluxes</span></code> and the phase densities of the upwind cell of <code class="docutils literal notranslate"><span class="pre">u_flux</span></code>. Where
-<code class="docutils literal notranslate"><span class="pre">u_flux</span></code> has the sign of <code class="docutils literal notranslate"><span class="pre">umac</span></code> the momentum flux keeps its velocity at the new mass: the mean
-velocity of the pieces near the interface, <code class="docutils literal notranslate"><span class="pre">vel_face</span></code> away from it. Where <code class="docutils literal notranslate"><span class="pre">u_flux</span></code> is reversed,
-or <code class="docutils literal notranslate"><span class="pre">umac</span></code> is zero, it is the mass flux times the cell velocity <code class="docutils literal notranslate"><span class="pre">vel</span></code> of the upwind cell of
-<code class="docutils literal notranslate"><span class="pre">u_flux</span></code>, the cell the mass comes from. It reads <span class="math notranslate nohighlight">\(F^n\)</span> and the uncorrected fluxes, so call
-it, like <code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveFluxes</span></code>, once, before <span class="math notranslate nohighlight">\(F\)</span> is updated.</p>
-<p>Called separately, the two functions cut the flux volumes twice, and the cuts are most of their cost.
-They depend only on <span class="math notranslate nohighlight">\(F^n\)</span>, the face velocities and <span class="math notranslate nohighlight">\(\Delta t\)</span>, so an overload of
-<code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code> gives all the fluxes from one set of cuts, with the arguments of
-both, <code class="docutils literal notranslate"><span class="pre">vel_face</span></code> after <code class="docutils literal notranslate"><span class="pre">vel</span></code>. A solver that advances the volume fraction before it has the face
-velocity of its momentum scheme can also cut them once, in two calls:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// With the volume fraction: liquid fluxes, mass fluxes, and momentum fluxes near the interface</span>
+same <code class="docutils literal notranslate"><span class="pre">MFIter</span></code> loop with the same arguments. With constant phase densities and <span class="math notranslate nohighlight">\(\rho^n\)</span> the
+mixture density of <span class="math notranslate nohighlight">\(F^n\)</span> (<code class="docutils literal notranslate"><span class="pre">PLIC::mixture</span></code>), the solver updates</p>
+<div class="math notranslate nohighlight" id="equation-plic-mass-momentum">
+<span class="eqno">(28)<a class="headerlink" href="#equation-plic-mass-momentum" title="Link to this equation"></a></span>\[\rho^{n+1} = \rho^n - \Delta t \, \nabla \cdot \mathbf{mflux}, \qquad
+(\rho \U)^{n+1} = (\rho \U)^n - \Delta t \, \nabla \cdot \mathbf{pflux},\]</div>
+<p>and, for a divergence-free velocity, <span class="math notranslate nohighlight">\(\rho^{n+1}\)</span> is then the mixture density of
+<span class="math notranslate nohighlight">\(F^{n+1}\)</span> to round-off, so a uniform velocity stays uniform across the interface whatever the density ratio.</p>
+<p><strong>Near the interface.</strong> Each piece of a flux volume lies in one cell and carries, besides its liquid
+volume <span class="math notranslate nohighlight">\(l_p\)</span> and gas volume <span class="math notranslate nohighlight">\(g_p\)</span>, the phase densities <span class="math notranslate nohighlight">\(\rho_{l,p}, \rho_{g,p}\)</span>
+and the velocity <span class="math notranslate nohighlight">\(\U_p\)</span> of that cell. In cell units, the mass and momentum crossing the face
+are</p>
+<div class="math notranslate nohighlight" id="equation-plic-mass-pieces">
+<span class="eqno">(29)<a class="headerlink" href="#equation-plic-mass-pieces" title="Link to this equation"></a></span>\[M = \bar\rho_l \, L + \bar\rho_g \, (c - L), \qquad
+\mathbf{P} = M \, \bar{\U}, \qquad
+\bar{\U} = \frac{\sum_p (\rho_{l,p} l_p + \rho_{g,p} g_p) \, \U_p}{\sum_p (\rho_{l,p} l_p + \rho_{g,p} g_p)},\]</div>
+<p>with <span class="math notranslate nohighlight">\(\bar\rho_l = \sum_p \rho_{l,p} l_p / \sum_p l_p\)</span> the mean liquid density of the pieces,
+likewise <span class="math notranslate nohighlight">\(\bar\rho_g\)</span>, each mean held within the densities it is taken over (the density of
+the upwind cell without a piece of that phase), and each component of <span class="math notranslate nohighlight">\(\bar{\U}\)</span> held within
+those of the pieces. The mean is taken whatever the net volume of the pieces: where shear folds a
+flux volume onto itself, liquid one way and gas the other can carry a large net mass through a face
+of tiny Courant number. Where the signed masses of the pieces cancel to round-off, <span class="math notranslate nohighlight">\(\bar{\U}\)</span>
+is weighted by their absolute masses instead, and without a piece it is the upwind velocity. The fluxes are
+<span class="math notranslate nohighlight">\(\Delta x_d / \Delta t\)</span> times these, as in <a class="reference internal" href="#equation-plic-flux">(25)</a>. Weighting <span class="math notranslate nohighlight">\(L\)</span> and
+<span class="math notranslate nohighlight">\(c - L\)</span> rather than the pieces themselves makes the mass consistent with the liquid flux where
+a flux volume falls short of its Courant number; taking the momentum as the mass times a mean
+velocity keeps a uniform velocity uniform whatever the densities of the pieces.</p>
+<p><strong>Away from the interface.</strong> The flux volume lies in one phase, and carries the density of the
+upwind cell and a face velocity <code class="docutils literal notranslate"><span class="pre">vel_face</span></code> given by the solver, such as the upwind value or the
+edge state of its velocity scheme: <span class="math notranslate nohighlight">\(M = \rho_{\mathrm{up}} c\)</span>, <span class="math notranslate nohighlight">\(\mathbf{P} = M \,
+\U_{\mathrm{face}}\)</span>.</p>
+<p><strong>Phase densities.</strong> Each is a value or a field, as for <code class="docutils literal notranslate"><span class="pre">PLIC::SharpFaceDensity</span></code>: pass
+<code class="docutils literal notranslate"><span class="pre">PhaseDensity::const_array(mfi)</span></code>. A field needs one filled ghost layer. Uniform fields give the
+fluxes of their values, to the bit. With fields that vary, as in a low Mach solver,
+<span class="math notranslate nohighlight">\(\rho^{n+1}\)</span> is the density at which the old phase densities are carried, not the mixture of
+<span class="math notranslate nohighlight">\(F^{n+1}\)</span> and the solver’s new phase densities, which come from its equation of state; how to
+reconcile the two is the solver’s choice. The velocity needs <code class="docutils literal notranslate"><span class="pre">AMREX_SPACEDIM</span></code> components and one
+filled ghost layer.</p>
+<p><strong>One set of cuts.</strong> Called separately, the two functions cut the flux volumes twice, and the cuts
+are most of their cost. They depend only on <span class="math notranslate nohighlight">\(F^n\)</span>, the face velocities and <span class="math notranslate nohighlight">\(\Delta t\)</span>,
+so an overload of <code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code> gives all the fluxes from one set of cuts,
+with the arguments of both, <code class="docutils literal notranslate"><span class="pre">vel_face</span></code> after <code class="docutils literal notranslate"><span class="pre">vel</span></code>. A solver that advances the volume fraction
+before it has the face velocity of its momentum scheme can also cut them once, in two calls:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// With the volume fraction: the liquid and mass fluxes, and the</span>
+<span class="c1">// momentum fluxes near the interface</span>
 <span class="n">PLIC</span><span class="o">::</span><span class="n">ComputeEdgeStateAndFluxes</span><span class="p">(</span><span class="n">bx</span><span class="p">,</span><span class="w"> </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">fx</span><span class="p">,</span><span class="w"> </span><span class="n">fy</span><span class="p">,</span><span class="w"> </span><span class="n">fz</span><span class="p">),</span><span class="w"> </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">ex</span><span class="p">,</span><span class="w"> </span><span class="n">ey</span><span class="p">,</span><span class="w"> </span><span class="n">ez</span><span class="p">),</span>
 <span class="w">                                </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">mx</span><span class="p">,</span><span class="w"> </span><span class="n">my</span><span class="p">,</span><span class="w"> </span><span class="n">mz</span><span class="p">),</span><span class="w"> </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">px</span><span class="p">,</span><span class="w"> </span><span class="n">py</span><span class="p">,</span><span class="w"> </span><span class="n">pz</span><span class="p">),</span>
 <span class="w">                                </span><span class="n">F</span><span class="p">,</span><span class="w"> </span><span class="n">vel</span><span class="p">,</span><span class="w"> </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">umac</span><span class="p">,</span><span class="w"> </span><span class="n">vmac</span><span class="p">,</span><span class="w"> </span><span class="n">wmac</span><span class="p">),</span><span class="w"> </span><span class="n">geom</span><span class="p">,</span><span class="w"> </span><span class="n">dt</span><span class="p">,</span>
 <span class="w">                                </span><span class="n">rho_l</span><span class="p">,</span><span class="w"> </span><span class="n">rho_g</span><span class="p">,</span><span class="w"> </span><span class="n">reconstruction</span><span class="p">);</span>
 
-<span class="c1">// Later, with the face velocity: the momentum fluxes away from the interface</span>
+<span class="c1">// Later, with the face velocity: the momentum fluxes elsewhere</span>
 <span class="n">PLIC</span><span class="o">::</span><span class="n">FarFieldMomentumFluxes</span><span class="p">(</span><span class="n">bx</span><span class="p">,</span><span class="w"> </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">px</span><span class="p">,</span><span class="w"> </span><span class="n">py</span><span class="p">,</span><span class="w"> </span><span class="n">pz</span><span class="p">),</span><span class="w"> </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">mx</span><span class="p">,</span><span class="w"> </span><span class="n">my</span><span class="p">,</span><span class="w"> </span><span class="n">mz</span><span class="p">),</span>
 <span class="w">                             </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">vfx</span><span class="p">,</span><span class="w"> </span><span class="n">vfy</span><span class="p">,</span><span class="w"> </span><span class="n">vfz</span><span class="p">));</span>
 </pre></div>
 </div>
 <p>The first call marks the momentum fluxes of the faces away from the interface with
-<code class="docutils literal notranslate"><span class="pre">PLIC::far_field_mark</span></code>, a quiet NaN, and <code class="docutils literal notranslate"><span class="pre">FarFieldMomentumFluxes</span></code> fills the marked faces, so
-the solver may update <span class="math notranslate nohighlight">\(F\)</span> in place in between. The fluxes are then those of the two separate
-calls, to the bit. Call it on the same boxes as the first: a face left marked carries the NaN into
-the momentum update. With a corrective velocity, call <code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveMassMomentumFluxes</span></code> between
-the two, before <span class="math notranslate nohighlight">\(F\)</span> is updated: the marked faces stay marked, and <code class="docutils literal notranslate"><span class="pre">FarFieldMomentumFluxes</span></code>
-fills them at their corrected mass fluxes.</p>
-<p><code class="docutils literal notranslate"><span class="pre">FarFieldMomentumFluxes</span></code> takes any NaN in the first component of a momentum flux for the mark. A NaN
-computed near the interface, from unfilled ghost cells of <code class="docutils literal notranslate"><span class="pre">vel</span></code> for instance, is then overwritten
-rather than reaching the momentum update; a debug build asserts that there is none.</p>
-<p>Each phase density is a value or a field, as for <code class="docutils literal notranslate"><span class="pre">PLIC::SharpFaceDensity</span></code>: pass
-<code class="docutils literal notranslate"><span class="pre">PhaseDensity::const_array(mfi)</span></code>. A field needs one filled ghost layer. A flux volume then carries
-its liquid at the mean liquid density of its pieces, held within the liquid densities of the cells
-they lie in, and likewise its gas; away from the interface it carries the density of the upwind cell.
-Uniform fields give the fluxes of their values, to the bit. With fields that vary, as in a low Mach
-solver, <span class="math notranslate nohighlight">\(\rho^{n+1}\)</span> is the density at which the old phase densities are carried, not the
-mixture of <span class="math notranslate nohighlight">\(F^{n+1}\)</span> and the solver’s new phase densities, which come from its equation of
-state; how to reconcile the two is the solver’s choice.</p>
+<code class="docutils literal notranslate"><span class="pre">PLIC::far_field_mark</span></code>, a quiet NaN, and <code class="docutils literal notranslate"><span class="pre">PLIC::FarFieldMomentumFluxes</span></code> fills the marked faces,
+so the solver may update <span class="math notranslate nohighlight">\(F\)</span> in place in between. The fluxes are then those of the two
+separate calls, to the bit. Call it on the same boxes as the first: a face left marked carries the
+NaN into the momentum update. With a corrective velocity, call
+<code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveMassMomentumFluxes</span></code> between the two, before <span class="math notranslate nohighlight">\(F\)</span> is updated: the marked faces
+stay marked, and <code class="docutils literal notranslate"><span class="pre">PLIC::FarFieldMomentumFluxes</span></code> fills them at their corrected mass fluxes.</p>
+<p><code class="docutils literal notranslate"><span class="pre">PLIC::FarFieldMomentumFluxes</span></code> takes any NaN in the first component of a momentum flux for the
+mark. A NaN computed near the interface, from unfilled ghost cells of <code class="docutils literal notranslate"><span class="pre">vel</span></code> for instance, is then
+overwritten rather than reaching the momentum update; a debug build asserts that there is none.</p>
+<p><strong>Corrective velocities.</strong> Where <code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveFluxes</span></code> (or <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code> with <code class="docutils literal notranslate"><span class="pre">u_flux</span></code>)
+rewrites the volume fraction fluxes, the mass and momentum fluxes must follow, or
+<span class="math notranslate nohighlight">\(\rho^{n+1}\)</span> is no longer the mixture density of <span class="math notranslate nohighlight">\(F^{n+1}\)</span> on those faces.
+<code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveMassMomentumFluxes</span></code> does that, with the same <span class="math notranslate nohighlight">\(u^{\mathrm{MAC}}\)</span> and
+<span class="math notranslate nohighlight">\(u_{\mathrm{flux}}\)</span>: on the faces where they differ,</p>
+<div class="math notranslate nohighlight">
+\[\mathrm{mflux} = \big(\rho_l f_e + \rho_g (1 - f_e)\big) \, u_{\mathrm{flux}} \; (\times A_d), \qquad
+\mathrm{pflux} = \mathrm{mflux} \; \U_c,\]</div>
+<p>with <span class="math notranslate nohighlight">\(f_e\)</span> from <a class="reference internal" href="#equation-plic-corrective">(26)</a> and the phase densities of the upwind cell of
+<span class="math notranslate nohighlight">\(u_{\mathrm{flux}}\)</span>. The velocity <span class="math notranslate nohighlight">\(\U_c\)</span> is that of where the mass comes from. Where
+<span class="math notranslate nohighlight">\(u_{\mathrm{flux}}\)</span> has the sign of <span class="math notranslate nohighlight">\(u^{\mathrm{MAC}}\)</span>, the face keeps its velocity,
+<span class="math notranslate nohighlight">\(\mathrm{pflux}/\mathrm{mflux}\)</span> before the correction: <span class="math notranslate nohighlight">\(\bar{\U}\)</span> near the interface,
+<code class="docutils literal notranslate"><span class="pre">vel_face</span></code> away from it. A face still marked with <code class="docutils literal notranslate"><span class="pre">PLIC::far_field_mark</span></code> stays marked. Where
+<span class="math notranslate nohighlight">\(u_{\mathrm{flux}}\)</span> is reversed, or <span class="math notranslate nohighlight">\(u^{\mathrm{MAC}}\)</span> is zero, <span class="math notranslate nohighlight">\(\U_c\)</span> is the cell velocity <code class="docutils literal notranslate"><span class="pre">vel</span></code>
+of the upwind cell of <span class="math notranslate nohighlight">\(u_{\mathrm{flux}}\)</span>. The function reads <span class="math notranslate nohighlight">\(F^n\)</span> and the uncorrected fluxes, so
+call it, like <code class="docutils literal notranslate"><span class="pre">PLIC::CorrectiveFluxes</span></code>, once, before <span class="math notranslate nohighlight">\(F\)</span> is updated.</p>
+<p>All the mass and momentum functions follow the conventions of <code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code>,
+take its <code class="docutils literal notranslate"><span class="pre">check_courant</span></code>, and their fluxes are averaged down or refluxed in the same way.</p>
 </section>
-<section id="reconstructions">
-<h2>Reconstructions<a class="headerlink" href="#reconstructions" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">PLIC::FitPlanes</span></code> fits the plane of each mixed cell, from the normal of the selected
-reconstruction and the volume fraction of the cell:</p>
-<table class="docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">youngs</span></code></p></td>
-<td><p>Youngs’ finite-difference normal.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">myc</span></code></p></td>
-<td><p>Mixed Youngs-Centered normal (Aulisa et al., JCP 225, 2007).</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">myc_height</span></code></p></td>
-<td><p>The height-function normal along the dominant direction of the Mixed
-Youngs-Centered normal, which is exact for a planar interface, and the latter where
-the heights are not defined. The most accurate of the three.</p></td>
-</tr>
-</tbody>
-</table>
-<p>On a structure one cell thick (a film, a gap, a filament or a drop), where the neighbors of a mixed
-cell on both sides along some line are pure in the same phase, the gradient of <span class="math notranslate nohighlight">\(F\)</span> is null or
-noise. There every reconstruction takes the principal direction of the Hessian of <span class="math notranslate nohighlight">\(F\)</span>
-instead, which lies across the structure.</p>
+<section id="a-time-step">
+<span id="plic-solver"></span><h2>A time step<a class="headerlink" href="#a-time-step" title="Link to this heading"></a></h2>
+<p>The library leaves the time integration to the solver. One step of a single-level solver that
+advects <span class="math notranslate nohighlight">\(F\)</span> with PLIC and projects with the face density of <a class="reference internal" href="#plic-projection"><span class="std std-ref">Face density (API ref. PLIC::SharpFaceDensity)</span></a> might read:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// F at t^n, with nGrowF(reconstruction) ghost cells filled as for any scalar</span>
+<span class="c1">// (cell_cons_interp at coarse/fine boundaries), then extended through the walls</span>
+<span class="n">PLIC</span><span class="o">::</span><span class="n">FillWallGhosts</span><span class="p">(</span><span class="n">F</span><span class="p">,</span><span class="w"> </span><span class="n">geom</span><span class="p">,</span><span class="w"> </span><span class="n">bcrec_F</span><span class="p">,</span><span class="w"> </span><span class="n">reconstruction</span><span class="p">);</span>
+
+<span class="c1">// umac at t^{n+1/2}: predicted with Godunov, MOL or BDS, then MAC projected with the</span>
+<span class="c1">// coefficient 1 / rho_face from PLIC::SharpFaceDensity</span>
+
+<span class="c1">// On GPUs, check the Courant number once for the level</span>
+<span class="n">PLIC</span><span class="o">::</span><span class="n">CheckCourantNumber</span><span class="p">(</span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">umac</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">umac</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">umac</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span><span class="w"> </span><span class="n">geom</span><span class="p">,</span><span class="w"> </span><span class="n">dt</span><span class="p">);</span>
+
+<span class="c1">// No tiling: every face of bx is written</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">MFIter</span><span class="w"> </span><span class="n">mfi</span><span class="p">(</span><span class="n">F</span><span class="p">);</span><span class="w"> </span><span class="n">mfi</span><span class="p">.</span><span class="n">isValid</span><span class="p">();</span><span class="w"> </span><span class="o">++</span><span class="n">mfi</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Box</span><span class="o">&amp;</span><span class="w"> </span><span class="n">bx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mfi</span><span class="p">.</span><span class="n">validbox</span><span class="p">();</span>
+<span class="w">    </span><span class="n">PLIC</span><span class="o">::</span><span class="n">ComputeEdgeStateAndFluxes</span><span class="p">(</span><span class="n">bx</span><span class="p">,</span>
+<span class="w">        </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">flux</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">array</span><span class="p">(</span><span class="n">mfi</span><span class="p">),</span><span class="w"> </span><span class="n">flux</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">array</span><span class="p">(</span><span class="n">mfi</span><span class="p">),</span><span class="w"> </span><span class="n">flux</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">array</span><span class="p">(</span><span class="n">mfi</span><span class="p">)),</span>
+<span class="w">        </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">face</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">array</span><span class="p">(</span><span class="n">mfi</span><span class="p">),</span><span class="w"> </span><span class="n">face</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">array</span><span class="p">(</span><span class="n">mfi</span><span class="p">),</span><span class="w"> </span><span class="n">face</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">array</span><span class="p">(</span><span class="n">mfi</span><span class="p">)),</span>
+<span class="w">        </span><span class="n">F</span><span class="p">.</span><span class="n">const_array</span><span class="p">(</span><span class="n">mfi</span><span class="p">),</span>
+<span class="w">        </span><span class="n">AMREX_D_DECL</span><span class="p">(</span><span class="n">umac</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">const_array</span><span class="p">(</span><span class="n">mfi</span><span class="p">),</span><span class="w"> </span><span class="n">umac</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">const_array</span><span class="p">(</span><span class="n">mfi</span><span class="p">),</span>
+<span class="w">                     </span><span class="n">umac</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">const_array</span><span class="p">(</span><span class="n">mfi</span><span class="p">)),</span>
+<span class="w">        </span><span class="n">geom</span><span class="p">,</span><span class="w"> </span><span class="n">dt</span><span class="p">,</span><span class="w"> </span><span class="n">reconstruction</span><span class="p">,</span>
+<span class="w">        </span><span class="cm">/*fluxes_are_area_weighted=*/</span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="cm">/*check_courant=*/</span><span class="nb">false</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// F^{n+1} = F^n - dt div(flux); on several levels, average the fluxes down first</span>
+</pre></div>
+</div>
+<p>For momentum in conservative form, the same loop calls the mass and momentum overload of
+<code class="docutils literal notranslate"><span class="pre">PLIC::ComputeEdgeStateAndFluxes</span></code> instead, and the solver updates <span class="math notranslate nohighlight">\(\rho\)</span> and
+<span class="math notranslate nohighlight">\(\rho\U\)</span> with <a class="reference internal" href="#equation-plic-mass-momentum">(28)</a>. <code class="docutils literal notranslate"><span class="pre">Tests/PLIC</span></code> holds a complete AMR driver over the
+library, with one time step on all levels.</p>
+</section>
+<section id="extending-the-library">
+<h2>Extending the library<a class="headerlink" href="#extending-the-library" title="Link to this heading"></a></h2>
+<p><strong>Adding a normal.</strong> A normal runs inside device kernels, so it is a template parameter rather than
+a virtual function. Write a struct in <code class="docutils literal notranslate"><span class="pre">hydro_plic_normals_K.H</span></code>, as described there, and give it a
+name in <code class="docutils literal notranslate"><span class="pre">PLIC::dispatch_normal</span></code>, which every operator of the library selects its normal with. Its
+<code class="docutils literal notranslate"><span class="pre">stencil</span></code> sets <code class="docutils literal notranslate"><span class="pre">nGrowF</span></code>; a stencil wider than one cell also needs <code class="docutils literal notranslate"><span class="pre">reach</span></code>, which the wall fill
+uses to take only planes whose stencil reads no ghost cells.</p>
 <p>The geometric kernels in <code class="docutils literal notranslate"><span class="pre">hydro_plic_K.H</span></code> and <code class="docutils literal notranslate"><span class="pre">hydro_plic_normals_K.H</span></code> derive from Kynema-SGF
 (formerly AMR-Wind), under its BSD 3-Clause License; the headers keep its copyright notice.</p>
-</section>
-<section id="adding-a-normal">
-<h2>Adding a normal<a class="headerlink" href="#adding-a-normal" title="Link to this heading"></a></h2>
-<p>A normal runs inside device kernels, so it is a template parameter rather than a virtual function.
-Write a struct in <code class="docutils literal notranslate"><span class="pre">hydro_plic_normals_K.H</span></code>, as described there, and give it a name in
-<code class="docutils literal notranslate"><span class="pre">PLIC::dispatch_normal</span></code>, which every operator of the library selects its normal with.</p>
 </section>
 <section id="verification">
 <h2>Verification<a class="headerlink" href="#verification" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">Tests/PLIC</span></code> checks the plane geometry, the normals, the plane fit, the wall ghost cells, the face
-density and the momentum fluxes to round-off. It is also a small AMR solver over the library, with a
-prescribed, discretely divergence-free velocity from a vector potential, and inputs for Zalesak’s
-disk, the single vortex, the 3D deformation field and a contact line. A run fails when its checks do
-not hold. See its README for the expected results.</p>
+density and the mass and momentum fluxes, each to round-off. It is also a small AMR solver over the
+library, with a prescribed velocity from a vector potential, discretely divergence-free, to which a
+band of expanding gas can be added, and inputs for Zalesak’s disk <span class="bibtex-citation" id="id14">[<a class="reference internal" href="references.html#id39" title="S. T. Zalesak. Fully multidimensional flux-corrected transport algorithms for fluids. Journal of Computational Physics, 31(3):335–362, 1979. doi:10.1016/0021-9991(79)90051-2.">Zalesak, 1979</a>]</span>, the time-reversed single vortex <span class="bibtex-citation" id="id15">[<a class="reference internal" href="references.html#id40" title="W. J. Rider and D. B. Kothe. Reconstructing volume tracking. Journal of Computational Physics, 141(2):112–152, 1998. doi:10.1006/jcph.1998.5906.">Rider and Kothe, 1998</a>]</span>, the
+3D deformation field of <span class="bibtex-citation" id="id16">[<a class="reference internal" href="references.html#id41" title="R. J. LeVeque. High-resolution conservative algorithms for advection in incompressible flow. SIAM Journal on Numerical Analysis, 33(2):627–665, 1996. doi:10.1137/0733033.">LeVeque, 1996</a>]</span>, a contact line and a non-zero divergence. Each returns to its initial shape
+after one period, so the shape error is the <span class="math notranslate nohighlight">\(L^1\)</span> difference from the initial volume fraction.
+A run fails when its checks do not hold. With 3 levels and <code class="docutils literal notranslate"><span class="pre">myc_height</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Input</p></th>
+<th class="head"><p>Case</p></th>
+<th class="head"><p>L1 shape error</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.2d.vortex</span></code></p></td>
+<td><p>single vortex, through <code class="docutils literal notranslate"><span class="pre">HydroUtils</span></code></p></td>
+<td><p>1.39e-4</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.2d.zalesak</span></code></p></td>
+<td><p>slotted disk, one revolution</p></td>
+<td><p>4.49e-4</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.2d.wall_vortex</span></code></p></td>
+<td><p>circle cut by a wall, a free contact line</p></td>
+<td><p>6.17e-4</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.3d.deform</span></code></p></td>
+<td><p>sphere in the deformation field</p></td>
+<td><p>5.95e-4</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inputs.2d.expand</span></code></p></td>
+<td><p>circle beside a band of expanding gas</p></td>
+<td><p>1.11e-5</p></td>
+</tr>
+</tbody>
+</table>
+<p>In <code class="docutils literal notranslate"><span class="pre">inputs.2d.expand</span></code> the circle, in a weaker vortex, is pushed by gas whose discrete divergence
+is 1 in the band and 0 elsewhere, and which contracts again in the second half of the period: the
+shape error is that without the band (1.17e-5), as the method adds no divergence of its own.
+<code class="docutils literal notranslate"><span class="pre">inputs.2d.dilate</span></code> expands both phases, on one level, so that every cell of the circle becomes
+mixed: the liquid volume is conserved, and <span class="math notranslate nohighlight">\(F\)</span> stays in <span class="math notranslate nohighlight">\([0,1]\)</span>, to round-off.</p>
+<p>On uniform grids the single vortex converges at about second order (1.87e-3, 4.66e-4 and 1.39e-4
+on <span class="math notranslate nohighlight">\(64^2\)</span>, <span class="math notranslate nohighlight">\(128^2\)</span> and <span class="math notranslate nohighlight">\(256^2\)</span> cells); Zalesak’s disk is limited to about first
+order by its unresolved corners, as expected of PLIC schemes. In every case the liquid volume is
+conserved to about 1e-15 per step, <span class="math notranslate nohighlight">\(F\)</span> leaves <span class="math notranslate nohighlight">\([0,1]\)</span> by round-off only, and the results
+do not depend on the box layout or the number of ranks. See <code class="docutils literal notranslate"><span class="pre">Tests/PLIC/README.md</span></code> for every check
+and its expected result.</p>
+</section>
+<section id="limitations">
+<span id="plic-limitations"></span><h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Geometry.</strong> Cartesian coordinates only, and no embedded boundaries: neither the plane geometry
+nor the flux volumes account for cut cells or R-Z volumes.</p></li>
+<li><p><strong>AMR.</strong> The interface must stay on the finest level, as the flux volumes do not tile across
+coarse/fine boundaries.</p></li>
+<li><p><strong>Contact lines.</strong> At a wall the contact line is free: there is no prescribed static or dynamic
+contact angle.</p></li>
+<li><p><strong>Surface tension.</strong> The library computes no curvature or surface tension force.</p></li>
+<li><p><strong>Momentum through HydroUtils.</strong> <code class="docutils literal notranslate"><span class="pre">advection_type</span> <span class="pre">=</span> <span class="pre">&quot;PLIC&quot;</span></code> advects <span class="math notranslate nohighlight">\(F\)</span> only; a solver
+calls the mass and momentum functions directly.</p></li>
+<li><p><strong>Time step.</strong> The face Courant number must stay below 1 on every face.</p></li>
+<li><p><strong>Compression.</strong> Where the discrete divergence is negative in a cell that holds liquid,
+<span class="math notranslate nohighlight">\(F\)</span> can exceed 1 (<a class="reference internal" href="#plic-divergence"><span class="std std-ref">Non-zero divergence</span></a>).</p></li>
+</ul>
 </section>
 </section>
 
